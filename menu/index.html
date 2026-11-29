@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <meta name="color-scheme" content="light dark">
+    <title>Menu de la semaine</title>
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="app.js"></script>
+</head>
+<body>
+
+<header class="entete">
+    <div class="titre">
+        <h1>Menu de la semaine</h1>
+        <p id="periode" class="periode"></p>
+    </div>
+    <button type="button" id="ouvrir-reglages" class="discret">Réglages</button>
+</header>
+
+<main>
+    <p id="bandeau" class="bandeau" role="status" hidden>
+        Spéciaux non disponibles cette semaine. Le menu est proposé sans tenir compte des rabais;
+        vous pouvez ajouter un spécial à la main dans les réglages.
+    </p>
+    <p id="erreur" class="bandeau erreur" role="alert" hidden></p>
+
+    <section aria-labelledby="titre-menu">
+        <div class="barre">
+            <h2 id="titre-menu">Soupers</h2>
+            <div class="portions" role="group" aria-label="Nombre de portions">
+                <button type="button" id="portions-moins" aria-label="Moins de portions">−</button>
+                <span><strong id="portions-valeur">4</strong> portions</span>
+                <button type="button" id="portions-plus" aria-label="Plus de portions">+</button>
+            </div>
+        </div>
+        <ol id="menu" class="menu"></ol>
+        <button type="button" id="reproposer" class="large sans-impression">Reproposer la semaine</button>
+    </section>
+
+    <section aria-labelledby="titre-liste">
+        <div class="barre">
+            <h2 id="titre-liste">Liste d'achats</h2>
+            <div class="actions sans-impression">
+                <button type="button" id="copier" class="discret">Copier</button>
+                <button type="button" id="imprimer" class="discret">Imprimer</button>
+            </div>
+        </div>
+        <div id="liste"></div>
+    </section>
+</main>
+
+<dialog id="reglages" aria-labelledby="titre-reglages">
+    <div class="barre">
+        <h2 id="titre-reglages">Réglages</h2>
+        <button type="button" id="fermer-reglages">Fermer</button>
+    </div>
+
+    <h3>Mes magasins</h3>
+    <p class="aide">Décochez un magasin pour l'ignorer. En cas de prix impossibles à comparer, le magasin le plus haut dans la liste l'emporte.</p>
+    <ul id="liste-detaillants" class="detaillants"></ul>
+
+    <h3>Ajouter un spécial à la main</h3>
+    <form id="form-manuel" class="manuel">
+        <label>Magasin
+            <select name="detaillant" required></select>
+        </label>
+        <label>Article
+            <input name="nom" type="text" required maxlength="80" placeholder="ex. Poitrines de poulet" autocomplete="off">
+        </label>
+        <div class="deux">
+            <label>Prix
+                <input name="prix" type="text" inputmode="decimal" required placeholder="4,99" autocomplete="off">
+            </label>
+            <label>Par
+                <select name="unite">
+                    <option value="lb">livre</option>
+                    <option value="kg">kilo</option>
+                    <option value="ch">unité</option>
+                </select>
+            </label>
+        </div>
+        <p id="manuel-erreur" class="aide erreur-texte" role="alert" hidden></p>
+        <button type="submit">Ajouter</button>
+    </form>
+    <ul id="liste-manuels" class="manuels"></ul>
+</dialog>
+
+</body>
+</html>

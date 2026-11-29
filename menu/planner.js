@@ -10,6 +10,9 @@
  */
 
 export const JOURS = ['Jeu', 'Ven', 'Sam', 'Dim', 'Lun', 'Mar', 'Mer'];
+
+/** Détaillants suivis, dans l'ordre de préférence par défaut. */
+export const DETAILLANTS = ['Maxi', 'Super C', 'Walmart', 'IGA'];
 const NB_JOURS = 7;
 const MAX_PAR_PROTEINE = 2;
 const KG_PAR_LB = 2.20462;

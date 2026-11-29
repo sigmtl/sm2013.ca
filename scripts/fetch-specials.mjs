@@ -6,10 +6,9 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { normaliser, jeudiDe } from '../menu/planner.js';
+import { normaliser, jeudiDe, DETAILLANTS } from '../menu/planner.js';
 
-/** Détaillants suivis, dans l'ordre de préférence par défaut. */
-export const DETAILLANTS = ['Maxi', 'Super C', 'Walmart', 'IGA'];
+export { DETAILLANTS };
 
 const SOURCE = 'https://backflipp.wishabi.com/flipp/items/search';
 const PAUSE_MS = 300;
