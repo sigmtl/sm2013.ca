@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normaliser, trouverOffres, pointage } from '../menu/planner.js';
+import { normaliser, trouverOffres, pointage, nomFrancais } from '../menu/planner.js';
 
 test('normaliser', () => {
   assert.equal(normaliser('Poitrines de Poulet désossées'), 'poitrine de poulet desossee');
@@ -45,12 +45,23 @@ test('trouverOffres écarte les produits qui ne sont pas l\'ingrédient', () => 
     thon: ['Whiskas thon pour chat'],
     poivron: ['Houmous poivron rouge'],
     cheddar: ['Craquelins Goldfish cheddar', 'Croustilles Ruffles cheddar et crème sure'],
-    'pomme de terre': ['Croustilles de pommes de terre'],
+    'pomme de terre': ['Croustilles de pommes de terre', 'FRITES, GALETTES DE POMMES DE TERRE OU RONDELLES D\'OIGNON'],
     poulet: ['Bouillon de poulet', 'Soupe poulet et nouilles'],
+    mozzarella: ['BOUCHÉES AU FROMAGE MOZZARELLA PC, 454 G'],
+    naan: ['BOUCHÉES NAAN PC, 200 G OU TOFU FONTAINE SANTÉ, 400 G'],
+    oignon: ['FRITES, GALETTES DE POMMES DE TERRE OU RONDELLES D\'OIGNON'],
   };
   for (const [cle, noms] of Object.entries(faux)) {
     for (const nom of noms) assert.deepEqual(trouverOffres({ cles: [cle] }, [a(nom)], D), [], `${cle} ≠ ${nom}`);
   }
   const vrais = { oeuf: 'Gros œufs blancs', jambon: 'Jambon cuit tranché', cheddar: 'Fromage cheddar fort', 'sauce tomate': 'Sauce tomate Hunt\'s', 'nouille aux oeufs': 'Nouilles aux oeufs' };
   for (const [cle, nom] of Object.entries(vrais)) assert.equal(trouverOffres({ cles: [cle] }, [a(nom)], D).length, 1, `${cle} = ${nom}`);
+});
+
+test('nomFrancais ne garde que la partie française d\'un nom bilingue', () => {
+  assert.equal(nomFrancais('COURONNE DE BROCOLI | BROCCOLI CROWNS'), 'COURONNE DE BROCOLI');
+  assert.equal(nomFrancais('oeufs blancs Selection | Selection white eggs'), 'oeufs blancs Selection');
+  assert.equal(nomFrancais('Porc haché'), 'Porc haché');
+  assert.equal(nomFrancais(' | Cheese'), '| Cheese');
+  assert.equal(nomFrancais(undefined), '');
 });

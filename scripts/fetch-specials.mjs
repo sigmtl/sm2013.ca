@@ -6,7 +6,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { normaliser, jeudiDe, dateLocale, DETAILLANTS } from '../menu/planner.js';
+import { normaliser, nomFrancais, jeudiDe, dateLocale, DETAILLANTS } from '../menu/planner.js';
 
 export { DETAILLANTS };
 
@@ -61,7 +61,7 @@ export function versArticles(items, detaillants) {
   for (const item of Array.isArray(items) ? items : []) {
     if (!item || typeof item.name !== 'string') continue;
     const detaillant = detaillantDe(item.merchant_name, detaillants);
-    const nom = item.name.trim();
+    const nom = nomFrancais(item.name);
     if (!detaillant || !nom) continue;
     const brut = item.current_price;
     const nombre = brut === null || brut === undefined || brut === '' ? NaN : Number(brut);
