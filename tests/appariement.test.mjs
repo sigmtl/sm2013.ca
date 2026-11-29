@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { normaliser, trouverOffres, pointage } from '../menu/planner.js';
+
+test('normaliser', () => {
+  assert.equal(normaliser('Poitrines de Poulet désossées'), 'poitrine de poulet desossee');
+  assert.equal(normaliser('Bœuf haché, mi-maigre'), 'boeuf hache mi maigre');
+  assert.equal(normaliser('Riz'), 'riz');
+  assert.equal(normaliser('  '), '');
+  assert.equal(normaliser(undefined), '');
+});
+
+const arts = [
+  { detaillant: 'Maxi', nom: 'Porc haché maigre', prix: 3.99, unite: 'lb' },
+  { detaillant: 'IGA', nom: 'Côtelettes de porc', prix: 2.99, unite: 'lb' },
+  { detaillant: 'Metro', nom: 'Sporck haché', prix: 1, unite: 'ch' },
+  { detaillant: 'Provigo', nom: 'PORC HACHÉ', prix: 4.49, unite: 'lb' },
+];
+
+test('trouverOffres: mots entiers, détaillants actifs', () => {
+  const ing = { nom: 'Porc haché', cles: ['porc haché'] };
+  assert.deepEqual(trouverOffres(ing, arts, ['Maxi', 'IGA', 'Metro']).map(a => a.detaillant), ['Maxi']);
+  assert.deepEqual(trouverOffres({ nom: 'Sel' }, arts, ['Maxi']), []);
+  assert.deepEqual(trouverOffres({ nom: 'x', cles: ['  '] }, arts, ['Maxi']), []);
+});
+
+test('pointage compte les ingrédients principaux en rabais', () => {
+  const recette = { ingredients: [
+    { nom: 'Porc haché', cles: ['porc haché'], principal: true },
+    { nom: 'Côtelettes', cles: ['cotelette de porc'], principal: true },
+    { nom: 'Brocoli', cles: ['brocoli'], principal: true },
+    { nom: 'Truc', cles: ['sporck'] },
+  ] };
+  assert.equal(pointage(recette, arts, ['Maxi', 'IGA', 'Metro']), 2);
+  assert.equal(pointage(recette, arts, []), 0);
+});
