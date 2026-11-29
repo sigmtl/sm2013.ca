@@ -1,7 +1,7 @@
 // Interface du menu de la semaine : état, affichage et réglages.
 import {
   JOURS, DETAILLANTS, nomFrancais, pointage, proposerMenu, remplacer, listeAchats, articlesValides,
-  formaterQuantite, dateLocale, ajouterJours, jeudiDe,
+  formaterQuantite, dateLocale, ajouterJours, jeudiDe, coutParPortion, filtrerRecettes, alimentsDe,
 } from './planner.js';
 
 const CLE_STOCKAGE = 'menu-semaine-v1';
@@ -42,6 +42,7 @@ function etatParDefaut() {
     precedents: [],
     coches: [],
     manuels: [],
+    evites: [],
   };
 }
 
@@ -72,6 +73,7 @@ function assainir(brut) {
   if (Array.isArray(brut.exclus)) etat.exclus = etat.exclus.map((_, i) => textes(brut.exclus[i]));
   etat.precedents = textes(brut.precedents);
   etat.coches = textes(brut.coches);
+  etat.evites = [...new Set(textes(brut.evites))];
   if (Array.isArray(brut.manuels)) {
     etat.manuels = brut.manuels.filter((a) => a && DETAILLANTS.includes(a.detaillant)
       && typeof a.nom === 'string' && a.nom.trim()
@@ -101,12 +103,15 @@ function sauver() {
 let etat = etatParDefaut();
 let recettes = [];
 let speciaux = { semaine: null, genere: null, articles: [] };
+let prixCourants = null; // prix courants estimés; null si le fichier n'a pas pu être chargé
 let ouvert = null; // index du repas dont le détail est déplié
 
 // ---------- Données dérivées ----------
 
 const actifs = () => etat.detaillants.filter((d) => d.actif).map((d) => d.nom);
 const recetteDe = (id) => recettes.find((r) => r.id === id) ?? null;
+/** Recettes qu'on peut proposer : celles sans aliment à éviter. */
+const permises = () => filtrerRecettes(recettes, etat.evites);
 const graine = () => (etat.tour ? `${etat.semaine}#${etat.tour}` : etat.semaine);
 
 function articles() {
@@ -117,9 +122,10 @@ function articles() {
 
 /** Remplit les cases vides ou invalides; `garder` dit quelles cases conserver. */
 function proposer(garder) {
-  const verrouilles = etat.menu.map((id, i) => (garder(i) && recetteDe(id) ? id : null));
+  const disponibles = permises();
+  const verrouilles = etat.menu.map((id, i) => (garder(i) && disponibles.some((r) => r.id === id) ? id : null));
   etat.menu = proposerMenu({
-    recettes, articles: articles(), detaillantsActifs: actifs(), semaine: graine(),
+    recettes: disponibles, articles: articles(), detaillantsActifs: actifs(), semaine: graine(),
     verrouilles, precedents: etat.precedents,
   });
 }
@@ -132,14 +138,17 @@ function synchroniser() {
 
   if (etat.semaine !== semaine) {
     const anciens = etat.menu.filter(Boolean);
-    etat = { ...etatParDefaut(), portions: etat.portions, detaillants: etat.detaillants, precedents: anciens, semaine, source };
+    etat = {
+      ...etatParDefaut(), portions: etat.portions, detaillants: etat.detaillants, evites: etat.evites,
+      precedents: anciens, semaine, source,
+    };
     proposer(() => false);
   } else if (etat.source !== source) {
     // De nouveaux spéciaux sont arrivés : on repropose tout sauf les repas verrouillés.
     etat.source = source;
     etat.exclus = Array.from({ length: NB_JOURS }, () => []);
     proposer((i) => etat.verrous[i]);
-  } else if (etat.menu.some((id) => !recetteDe(id))) {
+  } else if (etat.menu.some((id) => !permises().some((r) => r.id === id))) {
     proposer(() => true);
   }
   etat.verrous = etat.verrous.map((v, i) => v && Boolean(etat.menu[i]));
@@ -178,6 +187,7 @@ function detailsRepas(recette) {
 function afficherMenu() {
   const liste = articles();
   const magasins = actifs();
+  let total = 0;
   $('menu').replaceChildren(...etat.menu.map((id, i) => {
     const recette = recetteDe(id);
     if (!recette) {
@@ -185,6 +195,8 @@ function afficherMenu() {
         h('div', { class: 'repas-ligne' }, h('span', { class: 'jour' }, JOURS[i]), h('span', { class: 'repas-nom vide' }, '—')));
     }
     const rabais = pointage(recette, liste, magasins);
+    const cout = coutParPortion(recette, prixCourants, liste, magasins);
+    if (cout !== null) total += cout * etat.portions;
     const deplie = ouvert === i;
     return h('li', { class: 'repas', 'data-jour': i },
       h('div', { class: 'repas-ligne' },
@@ -196,6 +208,7 @@ function afficherMenu() {
           }, recette.nom),
           h('p', { class: 'repas-meta' },
             h('span', {}, `${recette.minutes} min`),
+            cout !== null && h('span', { class: 'cout' }, `environ ${argent.format(cout)} $/portion`),
             rabais > 0 && h('span', { class: 'rabais' }, `${rabais} rabais`))),
         h('div', { class: 'repas-actions sans-impression' },
           h('button', { type: 'button', class: 'changer', 'data-focus': `changer-${i}`, 'aria-label': `Changer le repas de ${JOURS[i]}`, onclick: () => changer(i) }, 'Changer'),
@@ -205,6 +218,9 @@ function afficherMenu() {
           }, etat.verrous[i] ? 'Gardé' : 'Garder')),
         deplie && detailsRepas(recette)));
   }));
+  $('total').textContent = total > 0
+    ? `Coût estimé de la semaine : environ ${Math.round(total)} $ pour ${etat.portions} portions par souper. Estimation à partir de prix courants approximatifs et des rabais au poids.`
+    : '';
 }
 
 function ligneAchat(ligne, avecQuantite) {
@@ -255,6 +271,18 @@ function afficherReglages() {
   choix.replaceChildren(...etat.detaillants.map((d) => h('option', { value: d.nom }, d.nom)));
   if (choisi) choix.value = choisi;
 
+  $('liste-evites').replaceChildren(...alimentsDe(recettes).map((a) => h('li', {},
+    h('label', {},
+      h('input', {
+        type: 'checkbox', checked: etat.evites.includes(a.cle), 'data-aliment': a.cle, 'data-focus': `evite-${a.cle}`,
+        onchange: (e) => eviter(a.cle, e.target.checked),
+      }),
+      a.nom))));
+  const restantes = permises().length;
+  $('evites-etat').textContent = etat.evites.length === 0
+    ? ''
+    : `${restantes} recette${restantes > 1 ? 's' : ''} sur ${recettes.length} encore proposée${restantes > 1 ? 's' : ''}.`;
+
   $('liste-manuels').replaceChildren(...etat.manuels.map((a, i) => h('li', {},
     h('span', {}, `${a.detaillant} : ${a.nom} — ${prixLisible(a)}`),
     h('button', { type: 'button', 'aria-label': `Retirer ${a.nom}`, onclick: () => retirerManuel(i) }, 'Retirer'))));
@@ -295,7 +323,7 @@ function changer(index) {
   const courant = etat.menu[index];
   if (courant) etat.exclus[index] = [...new Set([...etat.exclus[index], courant])];
   const neuf = remplacer({
-    menu: etat.menu, index, recettes, articles: articles(), detaillantsActifs: actifs(),
+    menu: etat.menu, index, recettes: permises(), articles: articles(), detaillantsActifs: actifs(),
     semaine: graine(), precedents: etat.precedents, exclus: etat.exclus[index],
   });
   // Toutes les recettes ont été refusées pour ce jour : on recommence le tour.
@@ -342,6 +370,16 @@ function deplacerDetaillant(index, sens) {
   const liste = [...etat.detaillants];
   [liste[index], liste[cible]] = [liste[cible], liste[index]];
   etat.detaillants = liste;
+  valider();
+}
+
+function eviter(cle, evite) {
+  etat.evites = evite ? [...new Set([...etat.evites, cle])] : etat.evites.filter((c) => c !== cle);
+  // Les repas encore permis restent en place; seuls ceux qui contiennent l'aliment sont remplacés.
+  const disponibles = permises();
+  etat.verrous = etat.verrous.map((v, i) => v && disponibles.some((r) => r.id === etat.menu[i]));
+  ouvert = null;
+  proposer(() => true);
   valider();
 }
 
@@ -437,6 +475,12 @@ async function demarrer() {
     $('erreur').textContent = 'Impossible de charger les recettes. Vérifiez votre connexion, puis rechargez la page.';
     $('erreur').hidden = false;
     return;
+  }
+  try {
+    const table = await chargerJson('prix.json');
+    if (table && typeof table === 'object' && !Array.isArray(table)) prixCourants = table;
+  } catch {
+    // Sans prix courants, les coûts estimés ne sont simplement pas affichés.
   }
   try {
     speciaux = assainirSpeciaux(await chargerJson('data/specials.json'));

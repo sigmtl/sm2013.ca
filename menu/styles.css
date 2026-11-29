@@ -177,6 +177,9 @@ button:disabled { opacity: 0.45; cursor: default; }
 .details ul, .details ol { margin: 0 0 12px; padding-left: 1.2rem; }
 .details li { margin: 2px 0; }
 
+/* Coût estimé */
+.total { margin: 10px 0 0; }
+
 /* Liste d'achats */
 .magasin, .groupe { margin-bottom: 18px; }
 .magasin h3, .groupe h3 {
@@ -234,6 +237,20 @@ dialog::backdrop { background: rgb(0 0 0 / 0.5); }
 .detaillants input { width: 20px; height: 20px; accent-color: var(--accent); }
 .detaillants button { width: 40px; padding: 0; }
 .manuels span { flex: 1; overflow-wrap: anywhere; }
+.evites { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.evites label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 4px 12px 4px 8px;
+    border: 1px solid var(--trait);
+    border-radius: 999px;
+    font-size: 0.92rem;
+    cursor: pointer;
+}
+.evites input { width: 18px; height: 18px; margin: 0; accent-color: var(--erreur); }
+.evites label:has(input:checked) { border-color: var(--erreur); color: var(--erreur); text-decoration: line-through; }
 .manuel { display: grid; gap: 10px; }
 .manuel label { display: grid; gap: 4px; font-size: 0.9rem; color: var(--doux); }
 .manuel input, .manuel select {
