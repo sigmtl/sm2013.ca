@@ -221,4 +221,6 @@ et on réévalue (mode dégradé d'ici là).
 
 - La source Flipp n'a pas pu être testée ici. Si elle refuse les serveurs de
   GitHub, l'app fonctionne en mode dégradé + ajout manuel, et on réévalue.
-- Détaillants et code postal : à confirmer par la personne.
+- Détaillants confirmés par la personne : Maxi, Super C, Walmart, IGA.
+- Code postal : fourni par la personne, à saisir dans la variable du dépôt
+  `MENU_POSTAL_CODE` (jamais dans un fichier).
