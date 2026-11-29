@@ -2,7 +2,7 @@
 import {
   JOURS, DETAILLANTS, nomFrancais, pointage, proposerMenu, remplacer, listeAchats, articlesValides,
   formaterQuantite, dateLocale, ajouterJours, jeudiDe, coutParPortion, filtrerRecettes, alimentsDe,
-} from './planner.js';
+} from './planner.js?v=f7aba16c';
 
 const CLE_STOCKAGE = 'menu-semaine-v1';
 const PORTIONS_DEFAUT = 4;
