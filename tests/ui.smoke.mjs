@@ -57,6 +57,8 @@ try {
     const apres = await noms(page);
     assert.notEqual(apres[0], avant[0], 'le jour 1 change');
     assert.deepEqual(apres.slice(1), avant.slice(1), 'les autres jours ne changent pas');
+    assert.equal(await page.evaluate(() => document.activeElement?.dataset.focus), 'changer-0', 'le focus reste sur « Changer »');
+    assert.match(await page.locator('#annonce').innerText(), /^Jeu : /, 'changement annoncé');
 
     // Verrou + reproposer
     await page.locator('[data-jour="2"] button.verrou').click();
@@ -161,6 +163,8 @@ try {
       { detaillant: 'Maxi', nom: 'Poitrines de poulet désossées', prix: 4.99, unite: 'lb', texte: '/lb', valideJusqua: fin },
       { detaillant: 'IGA', nom: 'Poitrines de poulet', prix: 9.9, unite: 'kg', texte: '/kg', valideJusqua: fin },
       { detaillant: 'Super C', nom: 'Brocoli', prix: 1.99, unite: 'ch', texte: 'ch.', valideJusqua: fin },
+      { detaillant: 'Maxi', nom: 'Brocoli de la semaine passée', prix: 0.5, unite: 'ch', texte: 'ch.', valideJusqua: '2020-01-01' },
+      { detaillant: 'Maxi', nom: 'Croustilles Ruffles cheddar', prix: 2.5, unite: 'ch', texte: 'ch.', valideJusqua: fin },
       { detaillant: 'Walmart', nom: '<img src=x onerror=alert(1)> Bœuf haché', prix: null, unite: 'ch', texte: '2 pour 10 $', valideJusqua: fin },
     ] };
     const { page, contexte, erreurs } = await ouvrir({
@@ -171,6 +175,7 @@ try {
     assert.match(await iga.innerText(), /Poitrines de poulet/, 'poulet chez IGA (moins cher au kilo)');
     assert.match(await iga.innerText(), /aussi en spécial chez Maxi/);
     assert.match(await page.locator('section.magasin[data-detaillant="Walmart"]').innerText(), /2 pour 10 \$/);
+    assert.equal(await page.locator('section.magasin[data-detaillant="Maxi"]').count(), 0, 'ni rabais expiré ni croustilles');
     assert.equal(await page.locator('section.magasin img').count(), 0, 'les noms d\'articles ne sont pas interprétés comme du HTML');
     assert.ok((await page.locator('.rabais').count()) > 0, 'pastilles de rabais');
     if (captures) await page.screenshot({ path: `${captures}/speciaux.png`, fullPage: true });

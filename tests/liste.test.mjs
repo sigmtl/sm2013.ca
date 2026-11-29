@@ -130,3 +130,23 @@ test('jeudiDe', () => {
   assert.equal(jeudiDe(new Date('2026-11-25T15:00:00Z')), '2026-11-19');
   assert.equal(jeudiDe(new Date('2026-11-27T03:00:00Z')), '2026-11-26');
 });
+
+test('articlesValides ne garde que les rabais encore en vigueur', async () => {
+  const { articlesValides } = await import('../menu/planner.js');
+  const s = { semaine: '2026-11-26', articles: [
+    { detaillant: 'Maxi', nom: 'A', valideJusqua: '2026-12-02' },
+    { detaillant: 'IGA', nom: 'B', valideJusqua: '2026-12-09' },
+    { detaillant: 'IGA', nom: 'C', valideJusqua: '' },
+  ] };
+  assert.deepEqual(articlesValides(s, '2026-12-02').map((a) => a.nom), ['A', 'B', 'C']);
+  assert.deepEqual(articlesValides(s, '2026-12-03').map((a) => a.nom), ['B', 'C']);
+  assert.deepEqual(articlesValides(null, '2026-12-03'), []);
+  assert.deepEqual(articlesValides({ articles: 'x' }, '2026-12-03'), []);
+});
+
+test('unité inconnue : non comparable, la préférence décide', () => {
+  const maxi = { detaillant: 'Maxi', nom: 'Poulet', prix: 9, unite: '' };
+  const iga = { detaillant: 'IGA', nom: 'Poulet', prix: 3, unite: 'ch' };
+  assert.equal(prixComparable(maxi), null);
+  assert.equal(choisirOffre([maxi, iga], ['Maxi', 'IGA']).choisie, maxi);
+});

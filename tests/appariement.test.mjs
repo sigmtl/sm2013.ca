@@ -34,3 +34,23 @@ test('pointage compte les ingrédients principaux en rabais', () => {
   assert.equal(pointage(recette, arts, ['Maxi', 'IGA', 'Metro']), 2);
   assert.equal(pointage(recette, arts, []), 0);
 });
+
+test('trouverOffres écarte les produits qui ne sont pas l\'ingrédient', () => {
+  const D = ['Maxi'];
+  const a = (nom) => ({ detaillant: 'Maxi', nom, prix: 2, unite: 'ch' });
+  const faux = {
+    oeuf: ['Chocolat Cadbury Oeufs à la crème', 'Oeufs de Pâques Kinder', 'Nouilles aux oeufs'],
+    jambon: ['Chips saveur jambon'],
+    saumon: ['Nourriture pour chats au saumon'],
+    thon: ['Whiskas thon pour chat'],
+    poivron: ['Houmous poivron rouge'],
+    cheddar: ['Craquelins Goldfish cheddar', 'Croustilles Ruffles cheddar et crème sure'],
+    'pomme de terre': ['Croustilles de pommes de terre'],
+    poulet: ['Bouillon de poulet', 'Soupe poulet et nouilles'],
+  };
+  for (const [cle, noms] of Object.entries(faux)) {
+    for (const nom of noms) assert.deepEqual(trouverOffres({ cles: [cle] }, [a(nom)], D), [], `${cle} ≠ ${nom}`);
+  }
+  const vrais = { oeuf: 'Gros œufs blancs', jambon: 'Jambon cuit tranché', cheddar: 'Fromage cheddar fort', 'sauce tomate': 'Sauce tomate Hunt\'s', 'nouille aux oeufs': 'Nouilles aux oeufs' };
+  for (const [cle, nom] of Object.entries(vrais)) assert.equal(trouverOffres({ cles: [cle] }, [a(nom)], D).length, 1, `${cle} = ${nom}`);
+});

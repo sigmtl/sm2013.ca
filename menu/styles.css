@@ -114,6 +114,15 @@ button:disabled { opacity: 0.45; cursor: default; }
 }
 .bandeau.erreur { color: var(--erreur); }
 [hidden] { display: none !important; }
+.pour-lecteur-ecran {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
 
 /* Portions */
 .portions { display: flex; align-items: center; gap: 10px; color: var(--doux); }

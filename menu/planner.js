@@ -34,6 +34,17 @@ export function normaliser(texte) {
 
 const mots = (texte) => normaliser(texte).split(' ').filter(Boolean);
 
+// Mots qui signalent un produit transformé ou sans rapport (croustilles au
+// cheddar, nourriture pour chats au saumon…). Un article qui en contient un
+// n'est retenu que si la clé cherchée contient ce même mot.
+const MOTS_TROMPEURS = new Set([
+  'croustilles', 'chips', 'craquelins', 'biscuits', 'saveur', 'arôme', 'assaisonnement',
+  'chats', 'chat', 'chiens', 'chien', 'nourriture', 'gâteries',
+  'chocolat', 'pâques', 'bonbons', 'collation',
+  'soupe', 'bouillon', 'sauce', 'nouilles', 'pizza', 'sandwich',
+  'houmous', 'hummus', 'trempette', 'vinaigrette', 'tartinade',
+].map(normaliser));
+
 /** Articles en spécial qui correspondent à un ingrédient, chez les détaillants actifs. */
 export function trouverOffres(ingredient, articles, detaillantsActifs) {
   const cles = (ingredient.cles ?? []).map(mots).filter((m) => m.length > 0);
@@ -41,8 +52,10 @@ export function trouverOffres(ingredient, articles, detaillantsActifs) {
   const actifs = new Set(detaillantsActifs);
   return (articles ?? []).filter((article) => {
     if (!actifs.has(article.detaillant)) return false;
-    const nom = new Set(mots(article.nom));
-    return cles.some((cle) => cle.every((mot) => nom.has(mot)));
+    const nom = mots(article.nom);
+    const presents = new Set(nom);
+    return cles.some((cle) => cle.every((mot) => presents.has(mot))
+      && nom.every((mot) => !MOTS_TROMPEURS.has(mot) || cle.includes(mot)));
   });
 }
 
@@ -230,13 +243,16 @@ export function listeAchats({ menu, recettes, articles, detaillantsActifs, porti
   };
 }
 
+/** Articles dont le rabais est encore en vigueur à la date donnée (AAAA-MM-JJ). */
+export function articlesValides(speciaux, aujourdhui) {
+  const articles = speciaux?.articles;
+  if (!Array.isArray(articles)) return [];
+  return articles.filter((a) => a && (!a.valideJusqua || a.valideJusqua >= aujourdhui));
+}
+
 /** Vrai s'il n'y a aucun spécial utilisable à la date donnée (AAAA-MM-JJ). */
 export function estPerime(speciaux, aujourdhui) {
-  const articles = speciaux?.articles;
-  if (!Array.isArray(articles) || articles.length === 0) return true;
-  const fins = articles.map((a) => a.valideJusqua).filter(Boolean).sort();
-  if (fins.length === 0) return false;
-  return aujourdhui > fins[fins.length - 1];
+  return articlesValides(speciaux, aujourdhui).length === 0;
 }
 
 const decimal = (n) => String(Math.round(n * 10) / 10).replace('.', ',');

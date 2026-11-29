@@ -1,6 +1,6 @@
 // Interface du menu de la semaine : état, affichage et réglages.
 import {
-  JOURS, DETAILLANTS, pointage, proposerMenu, remplacer, listeAchats, estPerime,
+  JOURS, DETAILLANTS, pointage, proposerMenu, remplacer, listeAchats, articlesValides,
   formaterQuantite, dateLocale, ajouterJours, jeudiDe,
 } from './planner.js';
 
@@ -111,7 +111,7 @@ const graine = () => (etat.tour ? `${etat.semaine}#${etat.tour}` : etat.semaine)
 
 function articles() {
   const fin = ajouterJours(etat.semaine, 6);
-  const duFichier = estPerime(speciaux, dateLocale()) ? [] : speciaux.articles;
+  const duFichier = articlesValides(speciaux, dateLocale());
   return [...duFichier, ...etat.manuels.map((a) => ({ ...a, texte: '', valideJusqua: fin }))];
 }
 
@@ -126,10 +126,9 @@ function proposer(garder) {
 
 /** Aligne l'état sur la semaine courante et sur les spéciaux chargés. */
 function synchroniser() {
-  const aujourdhui = dateLocale();
-  const valides = !estPerime(speciaux, aujourdhui) && typeof speciaux.semaine === 'string';
-  const semaine = valides ? speciaux.semaine : jeudiDe();
-  const source = valides ? String(speciaux.genere ?? speciaux.semaine) : null;
+  const valides = articlesValides(speciaux, dateLocale()).length > 0;
+  const semaine = jeudiDe();
+  const source = valides ? String(speciaux.genere ?? speciaux.semaine ?? 'fichier') : null;
 
   if (etat.semaine !== semaine) {
     const anciens = etat.menu.filter(Boolean);
@@ -154,7 +153,7 @@ const argent = new Intl.NumberFormat('fr-CA', { minimumFractionDigits: 2, maximu
 
 function prixLisible(article) {
   if (typeof article.prix !== 'number' || !Number.isFinite(article.prix)) return article.texte || 'en spécial';
-  const suffixe = SUFFIXE_PRIX[article.unite] ?? (article.texte ? ` ${article.texte}` : '');
+  const suffixe = SUFFIXE_PRIX[article.unite] ?? (article.texte ? ` (${article.texte})` : '');
   return `${argent.format(article.prix)} $${suffixe}`;
 }
 
@@ -192,16 +191,16 @@ function afficherMenu() {
         h('span', { class: 'jour' }, JOURS[i]),
         h('div', {},
           h('button', {
-            type: 'button', class: 'repas-nom', 'aria-expanded': String(deplie),
-            onclick: () => { ouvert = deplie ? null : i; afficherMenu(); },
+            type: 'button', class: 'repas-nom', 'aria-expanded': String(deplie), 'data-focus': `nom-${i}`,
+            onclick: () => { ouvert = deplie ? null : i; garderFocus(afficherMenu); },
           }, recette.nom),
           h('p', { class: 'repas-meta' },
             h('span', {}, `${recette.minutes} min`),
             rabais > 0 && h('span', { class: 'rabais' }, `${rabais} rabais`))),
         h('div', { class: 'repas-actions sans-impression' },
-          h('button', { type: 'button', class: 'changer', 'aria-label': `Changer le repas de ${JOURS[i]}`, onclick: () => changer(i) }, 'Changer'),
+          h('button', { type: 'button', class: 'changer', 'data-focus': `changer-${i}`, 'aria-label': `Changer le repas de ${JOURS[i]}`, onclick: () => changer(i) }, 'Changer'),
           h('button', {
-            type: 'button', class: 'verrou', 'aria-pressed': String(etat.verrous[i]),
+            type: 'button', class: 'verrou', 'aria-pressed': String(etat.verrous[i]), 'data-focus': `verrou-${i}`,
             'aria-label': `Garder le repas de ${JOURS[i]}`, onclick: () => basculerVerrou(i),
           }, etat.verrous[i] ? 'Gardé' : 'Garder')),
         deplie && detailsRepas(recette)));
@@ -246,10 +245,10 @@ function afficherListe() {
 function afficherReglages() {
   $('liste-detaillants').replaceChildren(...etat.detaillants.map((d, i) => h('li', {},
     h('label', {},
-      h('input', { type: 'checkbox', checked: d.actif, 'data-detaillant': d.nom, onchange: (e) => activerDetaillant(i, e.target.checked) }),
+      h('input', { type: 'checkbox', checked: d.actif, 'data-detaillant': d.nom, 'data-focus': `magasin-${d.nom}`, onchange: (e) => activerDetaillant(i, e.target.checked) }),
       d.nom),
-    h('button', { type: 'button', disabled: i === 0, 'aria-label': `Monter ${d.nom}`, onclick: () => deplacerDetaillant(i, -1) }, '↑'),
-    h('button', { type: 'button', disabled: i === etat.detaillants.length - 1, 'aria-label': `Descendre ${d.nom}`, onclick: () => deplacerDetaillant(i, 1) }, '↓'))));
+    h('button', { type: 'button', disabled: i === 0, 'data-focus': `monter-${d.nom}`, 'aria-label': `Monter ${d.nom}`, onclick: () => deplacerDetaillant(i, -1) }, '↑'),
+    h('button', { type: 'button', disabled: i === etat.detaillants.length - 1, 'data-focus': `descendre-${d.nom}`, 'aria-label': `Descendre ${d.nom}`, onclick: () => deplacerDetaillant(i, 1) }, '↓'))));
 
   const choix = $('form-manuel').elements.detaillant;
   const choisi = choix.value;
@@ -261,11 +260,28 @@ function afficherReglages() {
     h('button', { type: 'button', 'aria-label': `Retirer ${a.nom}`, onclick: () => retirerManuel(i) }, 'Retirer'))));
 }
 
+/** Les listes sont reconstruites à chaque affichage : on remet le focus où il était. */
+function garderFocus(redessiner) {
+  const cle = document.activeElement?.dataset?.focus;
+  redessiner();
+  if (!cle) return;
+  const cible = document.querySelector(`[data-focus="${CSS.escape(cle)}"]`);
+  if (!cible) return;
+  const repli = cible.disabled ? cible.closest('li')?.querySelector('button:not(:disabled), input') : cible;
+  repli?.focus();
+}
+
+function annoncer(message) {
+  $('annonce').textContent = message;
+}
+
 function afficher() {
-  afficherEntete();
-  afficherMenu();
-  afficherListe();
-  afficherReglages();
+  garderFocus(() => {
+    afficherEntete();
+    afficherMenu();
+    afficherListe();
+    afficherReglages();
+  });
 }
 
 function valider() {
@@ -288,6 +304,7 @@ function changer(index) {
   etat.verrous[index] = false;
   if (ouvert === index) ouvert = null;
   valider();
+  annoncer(`${JOURS[index]} : ${recetteDe(neuf[index])?.nom ?? 'aucun repas'}`);
 }
 
 function basculerVerrou(index) {
@@ -301,6 +318,7 @@ function reproposer() {
   ouvert = null;
   proposer((i) => etat.verrous[i]);
   valider();
+  annoncer('Nouveau menu proposé.');
 }
 
 function changerPortions(delta) {
@@ -403,7 +421,7 @@ function assainirSpeciaux(brut) {
         detaillant: a.detaillant,
         nom: a.nom,
         prix: typeof a.prix === 'number' && Number.isFinite(a.prix) ? a.prix : null,
-        unite: texte(a.unite) ?? 'ch',
+        unite: texte(a.unite) ?? '',
         texte: texte(a.texte) ?? '',
         valideJusqua: texte(a.valideJusqua) ?? '',
       })),

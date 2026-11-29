@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DETAILLANTS, motsCles, versArticles } from '../scripts/fetch-specials.mjs';
+import { DETAILLANTS, motsCles, versArticles, tropDechecs } from '../scripts/fetch-specials.mjs';
 
 test('DETAILLANTS', () => {
   assert.deepEqual(DETAILLANTS, ['Maxi', 'Super C', 'Walmart', 'IGA']);
@@ -50,5 +50,25 @@ test('versArticles: enseignes apparentées reconnues, prix au kilo', () => {
     { merchant_name: 'Walmart Canada', name: 'Œufs', current_price: 3.5, valid_to: null },
   ], DETAILLANTS);
   assert.deepEqual(articles.map((a) => [a.detaillant, a.unite, a.valideJusqua]),
-    [['IGA', 'kg', '2026-12-02'], ['Maxi', 'lb', '2026-12-02'], ['Walmart', 'ch', '']]);
+    [['IGA', 'kg', '2026-12-02'], ['Maxi', 'lb', '2026-12-02'], ['Walmart', '', '']]);
+});
+
+test('versArticles: unité inconnue ou offre multiple → non comparable', () => {
+  const articles = versArticles([
+    { merchant_name: 'Maxi', name: 'Fromage', current_price: 5, post_price_text: '/454 g', valid_to: '2026-12-02' },
+    { merchant_name: 'Maxi', name: 'Yogourt', current_price: 5, pre_price_text: '2/', post_price_text: 'ch.', valid_to: '2026-12-02' },
+    { merchant_name: 'Maxi', name: 'Brocoli', current_price: 2, post_price_text: 'chacun', valid_to: '2026-12-03T04:59:59Z' },
+    { merchant_name: 'Maxi', name: { x: 1 }, current_price: 2 },
+  ], DETAILLANTS);
+  assert.deepEqual(articles.map((a) => [a.nom, a.unite, a.texte]),
+    [['Fromage', '', '/454 g'], ['Yogourt', '', '2/ ch.'], ['Brocoli', 'ch', 'chacun']]);
+  assert.equal(articles[2].valideJusqua, '2026-12-02', 'fin de validité en heure de l\'est');
+  assert.deepEqual(versArticles({ pas: 'un tableau' }, DETAILLANTS), []);
+});
+
+test('tropDechecs', () => {
+  assert.equal(tropDechecs(0, 45), false);
+  assert.equal(tropDechecs(11, 45), false);
+  assert.equal(tropDechecs(12, 45), true);
+  assert.equal(tropDechecs(0, 0), true);
 });

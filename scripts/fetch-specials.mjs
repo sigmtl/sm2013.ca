@@ -6,12 +6,13 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { normaliser, jeudiDe, DETAILLANTS } from '../menu/planner.js';
+import { normaliser, jeudiDe, dateLocale, DETAILLANTS } from '../menu/planner.js';
 
 export { DETAILLANTS };
 
 const SOURCE = 'https://backflipp.wishabi.com/flipp/items/search';
 const PAUSE_MS = 300;
+const ECHECS_TOLERES = 0.25;
 
 /** Mots à chercher : les clés de chaque ingrédient principal, sans doublon. */
 export function motsCles(recettes) {
@@ -38,26 +39,41 @@ function uniteDe(texte) {
   if (t.includes(' 100 g ')) return '100g';
   if (t.includes(' lb ')) return 'lb';
   if (t.includes(' kg ')) return 'kg';
-  return 'ch';
+  if (/ (ch|chacun|chacune|unite) /.test(t)) return 'ch';
+  return ''; // format inconnu (« /454 g », vide…) : prix non comparable
+}
+
+/** Fin de validité en date de l'est, que la source donne une date ou un instant. */
+function finDe(valeur) {
+  const brut = String(valeur ?? '');
+  const instant = brut.includes('T') ? new Date(brut) : null;
+  return instant && !Number.isNaN(instant.getTime()) ? dateLocale(instant) : brut.slice(0, 10);
+}
+
+/** Trop de recherches en échec : le résultat serait incomplet, on ne publie pas. */
+export function tropDechecs(echecs, total) {
+  return total === 0 || echecs / total > ECHECS_TOLERES;
 }
 
 /** Convertit les items de Flipp en articles, pour les détaillants suivis seulement. */
 export function versArticles(items, detaillants) {
   const articles = new Map();
-  for (const item of items ?? []) {
-    if (!item) continue;
+  for (const item of Array.isArray(items) ? items : []) {
+    if (!item || typeof item.name !== 'string') continue;
     const detaillant = detaillantDe(item.merchant_name, detaillants);
-    const nom = String(item.name ?? '').trim();
+    const nom = item.name.trim();
     if (!detaillant || !nom) continue;
     const brut = item.current_price;
     const nombre = brut === null || brut === undefined || brut === '' ? NaN : Number(brut);
     const prix = Number.isFinite(nombre) ? nombre : null;
-    const texte = String(item.post_price_text ?? '').trim();
+    const avant = String(item.pre_price_text ?? '').trim();
+    const texte = `${avant} ${String(item.post_price_text ?? '').trim()}`.trim();
     const cle = `${detaillant}|${normaliser(nom)}|${prix}`;
     if (articles.has(cle)) continue;
     articles.set(cle, {
-      detaillant, nom, prix, unite: uniteDe(texte), texte,
-      valideJusqua: String(item.valid_to ?? '').slice(0, 10),
+      detaillant, nom, prix, texte,
+      unite: avant ? '' : uniteDe(texte), // « 2/ 5 $ » : offre multiple, non comparable
+      valideJusqua: finDe(item.valid_to),
     });
   }
   return [...articles.values()];
@@ -98,8 +114,8 @@ async function principal() {
   );
   console.log(`${mots.length} recherches, ${echecs} en échec, ${items.length} items reçus, ${articles.length} articles retenus.`);
 
-  if (articles.length === 0) {
-    console.error('Aucun spécial retenu : le fichier précédent est conservé.');
+  if (articles.length === 0 || tropDechecs(echecs, mots.length)) {
+    console.error('Résultat vide ou trop de recherches en échec : le fichier précédent est conservé.');
     process.exit(1);
   }
 
