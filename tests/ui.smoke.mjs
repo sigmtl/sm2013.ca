@@ -212,7 +212,7 @@ try {
     await page.click('#ouvrir-reglages');
     await page.locator('#liste-evites input[data-aliment="riz"]').check();
     await page.locator('#liste-evites input[data-aliment="poitrine de poulet"]').check();
-    assert.match(await page.locator('#evites-etat').innerText(), /^\d+ recettes sur 44 encore proposées\.$/);
+    assert.match(await page.locator('#evites-etat').innerText(), /^\d+ recettes sur 85 encore proposées\.$/);
     await page.click('#fermer-reglages');
     const apres = await noms(page);
     assert.equal(new Set(apres).size, 7);
@@ -235,12 +235,18 @@ try {
 
   // 8. Presque tout est évité : moins de 7 recettes possibles, et prix.json absent
   {
+    // On évite tous les aliments sauf ceux des trois premières recettes : il en reste moins de 7.
+    const { readFileSync } = await import('node:fs');
+    const { alimentsDe, filtrerRecettes, normaliser } = await import('../menu/planner.js');
+    const banque = JSON.parse(readFileSync(new URL('../menu/recipes.json', import.meta.url), 'utf8'));
+    const gardes = new Set(banque.slice(0, 3).flatMap((r) => r.ingredients.map((i) => normaliser(i.nom))));
+    const evites = alimentsDe(banque).map((a) => a.cle).filter((cle) => !gardes.has(cle));
+    const restantes = filtrerRecettes(banque, evites).length;
+    assert.ok(restantes >= 3 && restantes < 7, `${restantes} recettes restantes pour ce scénario`);
     const { page, contexte, erreurs } = await ouvrir({
       avant: async (p) => {
         await p.route('**/prix.json', (route) => route.fulfill({ status: 404, body: 'absent' }));
-        await p.addInitScript(() => localStorage.setItem('menu-semaine-v1', JSON.stringify({
-          evites: ['riz', 'spaghetti', 'penne', 'macaroni', 'tortilla', 'pomme de terre', 'oeuf', 'patate douce', 'couscous', 'pain naan', 'gnocchi', 'nouille aux oeuf', 'tortellini au fromage'],
-        })));
+        await p.addInitScript((liste) => localStorage.setItem('menu-semaine-v1', JSON.stringify({ evites: liste })), evites);
       },
     });
     assert.equal(await page.locator('[data-jour]').count(), 7, '7 lignes même avec peu de recettes');
