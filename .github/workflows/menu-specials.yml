@@ -1,0 +1,37 @@
+name: Spéciaux du menu
+
+on:
+  schedule:
+    - cron: '0 10 * * 4' # chaque jeudi, vers 5 h ou 6 h à Montréal
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: menu-specials
+  cancel-in-progress: false
+
+jobs:
+  recuperer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Récupérer les spéciaux
+        env:
+          MENU_POSTAL_CODE: ${{ vars.MENU_POSTAL_CODE }}
+        run: node scripts/fetch-specials.mjs
+      - name: Publier si le fichier a changé
+        run: |
+          if git diff --quiet -- menu/data/specials.json; then
+            echo "Aucun changement."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add menu/data/specials.json
+          git commit -m "chore(menu): spéciaux de la semaine"
+          git push

@@ -1,0 +1,461 @@
+// Interface du menu de la semaine : état, affichage et réglages.
+import {
+  JOURS, DETAILLANTS, pointage, proposerMenu, remplacer, listeAchats, articlesValides,
+  formaterQuantite, dateLocale, ajouterJours, jeudiDe,
+} from './planner.js';
+
+const CLE_STOCKAGE = 'menu-semaine-v1';
+const PORTIONS_DEFAUT = 4;
+const PORTIONS_MIN = 1;
+const PORTIONS_MAX = 12;
+const NB_JOURS = JOURS.length;
+const UNITES_MANUELLES = ['lb', 'kg', 'ch'];
+const SUFFIXE_PRIX = { lb: '/lb', kg: '/kg', '100g': '/100 g', ch: ' ch.' };
+
+const $ = (id) => document.getElementById(id);
+
+/** Crée un élément. Le contenu passe toujours par du texte, jamais par du HTML. */
+function h(balise, attributs = {}, ...enfants) {
+  const el = document.createElement(balise);
+  for (const [nom, valeur] of Object.entries(attributs)) {
+    if (valeur === false || valeur === null || valeur === undefined) continue;
+    if (nom === 'class') el.className = valeur;
+    else if (nom.startsWith('on')) el.addEventListener(nom.slice(2), valeur);
+    else el.setAttribute(nom, valeur === true ? '' : valeur);
+  }
+  el.append(...enfants.flat().filter((e) => e !== null && e !== undefined && e !== false));
+  return el;
+}
+
+// ---------- État ----------
+
+function etatParDefaut() {
+  return {
+    portions: PORTIONS_DEFAUT,
+    detaillants: DETAILLANTS.map((nom) => ({ nom, actif: true })),
+    semaine: null,
+    source: null,
+    tour: 0,
+    menu: Array(NB_JOURS).fill(null),
+    verrous: Array(NB_JOURS).fill(false),
+    exclus: Array.from({ length: NB_JOURS }, () => []),
+    precedents: [],
+    coches: [],
+    manuels: [],
+  };
+}
+
+const texte = (v) => (typeof v === 'string' ? v : null);
+const textes = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
+
+/** Reconstruit un état sûr à partir de n'importe quelle valeur sauvegardée. */
+function assainir(brut) {
+  const etat = etatParDefaut();
+  if (!brut || typeof brut !== 'object') return etat;
+
+  if (Number.isInteger(brut.portions) && brut.portions >= PORTIONS_MIN && brut.portions <= PORTIONS_MAX) {
+    etat.portions = brut.portions;
+  }
+  if (Array.isArray(brut.detaillants)) {
+    const connus = brut.detaillants.filter((d) => d && DETAILLANTS.includes(d.nom));
+    const noms = [...new Set(connus.map((d) => d.nom))];
+    etat.detaillants = [
+      ...noms.map((nom) => ({ nom, actif: connus.find((d) => d.nom === nom).actif !== false })),
+      ...DETAILLANTS.filter((nom) => !noms.includes(nom)).map((nom) => ({ nom, actif: true })),
+    ];
+  }
+  etat.semaine = texte(brut.semaine);
+  etat.source = texte(brut.source);
+  if (Number.isInteger(brut.tour) && brut.tour >= 0) etat.tour = brut.tour;
+  if (Array.isArray(brut.menu)) etat.menu = etat.menu.map((_, i) => texte(brut.menu[i]));
+  if (Array.isArray(brut.verrous)) etat.verrous = etat.verrous.map((_, i) => brut.verrous[i] === true);
+  if (Array.isArray(brut.exclus)) etat.exclus = etat.exclus.map((_, i) => textes(brut.exclus[i]));
+  etat.precedents = textes(brut.precedents);
+  etat.coches = textes(brut.coches);
+  if (Array.isArray(brut.manuels)) {
+    etat.manuels = brut.manuels.filter((a) => a && DETAILLANTS.includes(a.detaillant)
+      && typeof a.nom === 'string' && a.nom.trim()
+      && typeof a.prix === 'number' && Number.isFinite(a.prix) && a.prix > 0
+      && UNITES_MANUELLES.includes(a.unite))
+      .map((a) => ({ detaillant: a.detaillant, nom: a.nom, prix: a.prix, unite: a.unite, manuel: true }));
+  }
+  return etat;
+}
+
+function lireEtat() {
+  try {
+    return assainir(JSON.parse(localStorage.getItem(CLE_STOCKAGE)));
+  } catch {
+    return etatParDefaut();
+  }
+}
+
+function sauver() {
+  try {
+    localStorage.setItem(CLE_STOCKAGE, JSON.stringify(etat));
+  } catch {
+    // Stockage indisponible (navigation privée, quota) : l'app reste utilisable sans mémoire.
+  }
+}
+
+let etat = etatParDefaut();
+let recettes = [];
+let speciaux = { semaine: null, genere: null, articles: [] };
+let ouvert = null; // index du repas dont le détail est déplié
+
+// ---------- Données dérivées ----------
+
+const actifs = () => etat.detaillants.filter((d) => d.actif).map((d) => d.nom);
+const recetteDe = (id) => recettes.find((r) => r.id === id) ?? null;
+const graine = () => (etat.tour ? `${etat.semaine}#${etat.tour}` : etat.semaine);
+
+function articles() {
+  const fin = ajouterJours(etat.semaine, 6);
+  const duFichier = articlesValides(speciaux, dateLocale());
+  return [...duFichier, ...etat.manuels.map((a) => ({ ...a, texte: '', valideJusqua: fin }))];
+}
+
+/** Remplit les cases vides ou invalides; `garder` dit quelles cases conserver. */
+function proposer(garder) {
+  const verrouilles = etat.menu.map((id, i) => (garder(i) && recetteDe(id) ? id : null));
+  etat.menu = proposerMenu({
+    recettes, articles: articles(), detaillantsActifs: actifs(), semaine: graine(),
+    verrouilles, precedents: etat.precedents,
+  });
+}
+
+/** Aligne l'état sur la semaine courante et sur les spéciaux chargés. */
+function synchroniser() {
+  const valides = articlesValides(speciaux, dateLocale()).length > 0;
+  const semaine = jeudiDe();
+  const source = valides ? String(speciaux.genere ?? speciaux.semaine ?? 'fichier') : null;
+
+  if (etat.semaine !== semaine) {
+    const anciens = etat.menu.filter(Boolean);
+    etat = { ...etatParDefaut(), portions: etat.portions, detaillants: etat.detaillants, precedents: anciens, semaine, source };
+    proposer(() => false);
+  } else if (etat.source !== source) {
+    // De nouveaux spéciaux sont arrivés : on repropose tout sauf les repas verrouillés.
+    etat.source = source;
+    etat.exclus = Array.from({ length: NB_JOURS }, () => []);
+    proposer((i) => etat.verrous[i]);
+  } else if (etat.menu.some((id) => !recetteDe(id))) {
+    proposer(() => true);
+  }
+  etat.verrous = etat.verrous.map((v, i) => v && Boolean(etat.menu[i]));
+}
+
+// ---------- Affichage ----------
+
+const dateCourte = new Intl.DateTimeFormat('fr-CA', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const jourLisible = (iso) => dateCourte.format(new Date(`${iso}T00:00:00Z`));
+const argent = new Intl.NumberFormat('fr-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function prixLisible(article) {
+  if (typeof article.prix !== 'number' || !Number.isFinite(article.prix)) return article.texte || 'en spécial';
+  const suffixe = SUFFIXE_PRIX[article.unite] ?? (article.texte ? ` (${article.texte})` : '');
+  return `${argent.format(article.prix)} $${suffixe}`;
+}
+
+function afficherEntete() {
+  $('periode').textContent = `Du jeudi ${jourLisible(etat.semaine)} au mercredi ${jourLisible(ajouterJours(etat.semaine, 6))}`;
+  $('bandeau').hidden = articles().length > 0;
+  $('portions-valeur').textContent = String(etat.portions);
+  $('portions-moins').disabled = etat.portions <= PORTIONS_MIN;
+  $('portions-plus').disabled = etat.portions >= PORTIONS_MAX;
+}
+
+function detailsRepas(recette) {
+  const echelle = etat.portions / recette.portions;
+  return h('div', { class: 'details' },
+    h('h4', {}, `Ingrédients pour ${etat.portions} portions`),
+    h('ul', {}, recette.ingredients.map((ing) => h('li', {},
+      ing.base ? ing.nom : `${ing.nom} — ${formaterQuantite(ing.quantite * echelle, ing.unite)}`))),
+    h('h4', {}, 'Préparation'),
+    h('ol', {}, recette.etapes.map((etape) => h('li', {}, etape))));
+}
+
+function afficherMenu() {
+  const liste = articles();
+  const magasins = actifs();
+  $('menu').replaceChildren(...etat.menu.map((id, i) => {
+    const recette = recetteDe(id);
+    if (!recette) {
+      return h('li', { class: 'repas', 'data-jour': i },
+        h('div', { class: 'repas-ligne' }, h('span', { class: 'jour' }, JOURS[i]), h('span', { class: 'repas-nom vide' }, '—')));
+    }
+    const rabais = pointage(recette, liste, magasins);
+    const deplie = ouvert === i;
+    return h('li', { class: 'repas', 'data-jour': i },
+      h('div', { class: 'repas-ligne' },
+        h('span', { class: 'jour' }, JOURS[i]),
+        h('div', {},
+          h('button', {
+            type: 'button', class: 'repas-nom', 'aria-expanded': String(deplie), 'data-focus': `nom-${i}`,
+            onclick: () => { ouvert = deplie ? null : i; garderFocus(afficherMenu); },
+          }, recette.nom),
+          h('p', { class: 'repas-meta' },
+            h('span', {}, `${recette.minutes} min`),
+            rabais > 0 && h('span', { class: 'rabais' }, `${rabais} rabais`))),
+        h('div', { class: 'repas-actions sans-impression' },
+          h('button', { type: 'button', class: 'changer', 'data-focus': `changer-${i}`, 'aria-label': `Changer le repas de ${JOURS[i]}`, onclick: () => changer(i) }, 'Changer'),
+          h('button', {
+            type: 'button', class: 'verrou', 'aria-pressed': String(etat.verrous[i]), 'data-focus': `verrou-${i}`,
+            'aria-label': `Garder le repas de ${JOURS[i]}`, onclick: () => basculerVerrou(i),
+          }, etat.verrous[i] ? 'Gardé' : 'Garder')),
+        deplie && detailsRepas(recette)));
+  }));
+}
+
+function ligneAchat(ligne, avecQuantite) {
+  const coche = etat.coches.includes(ligne.cle);
+  const offre = ligne.offre && h('span', { class: 'offre' },
+    `${ligne.offre.nom} — `, h('span', { class: 'prix' }, prixLisible(ligne.offre)),
+    ligne.autres.map((a) => ` · aussi en spécial chez ${a.detaillant} (${prixLisible(a)})`));
+  return h('li', { class: 'ligne', 'data-cle': ligne.cle, 'data-quantite': avecQuantite ? ligne.quantite : null },
+    h('label', {},
+      h('input', { type: 'checkbox', checked: coche, onchange: (e) => cocher(ligne.cle, e.target.checked) }),
+      h('span', { class: 'quoi' }, ligne.nom),
+      h('span', { class: 'quantite' }, avecQuantite ? formaterQuantite(ligne.quantite, ligne.unite) : ''),
+      offre));
+}
+
+function groupe(titre, lignes, { classe = 'groupe', detaillant = null, avecQuantite = true } = {}) {
+  return h('section', { class: classe, 'data-detaillant': detaillant },
+    h('h3', {}, titre),
+    h('ul', { class: 'lignes' }, lignes.map((l) => ligneAchat(l, avecQuantite))));
+}
+
+function calculerListe() {
+  return listeAchats({
+    menu: etat.menu, recettes, articles: articles(), detaillantsActifs: actifs(), portions: etat.portions,
+  });
+}
+
+function afficherListe() {
+  const liste = calculerListe();
+  const blocs = [
+    ...liste.parDetaillant.map((d) => groupe(d.detaillant, d.lignes, { classe: 'magasin', detaillant: d.detaillant })),
+    liste.ailleurs.length > 0 && groupe('Pas en spécial — n\'importe où', liste.ailleurs),
+    liste.gardeManger.length > 0 && groupe('Garde-manger — à vérifier', liste.gardeManger, { avecQuantite: false }),
+  ].filter(Boolean);
+  $('liste').replaceChildren(...(blocs.length > 0 ? blocs : [h('p', { class: 'vide' }, 'Aucun repas au menu.')]));
+}
+
+function afficherReglages() {
+  $('liste-detaillants').replaceChildren(...etat.detaillants.map((d, i) => h('li', {},
+    h('label', {},
+      h('input', { type: 'checkbox', checked: d.actif, 'data-detaillant': d.nom, 'data-focus': `magasin-${d.nom}`, onchange: (e) => activerDetaillant(i, e.target.checked) }),
+      d.nom),
+    h('button', { type: 'button', disabled: i === 0, 'data-focus': `monter-${d.nom}`, 'aria-label': `Monter ${d.nom}`, onclick: () => deplacerDetaillant(i, -1) }, '↑'),
+    h('button', { type: 'button', disabled: i === etat.detaillants.length - 1, 'data-focus': `descendre-${d.nom}`, 'aria-label': `Descendre ${d.nom}`, onclick: () => deplacerDetaillant(i, 1) }, '↓'))));
+
+  const choix = $('form-manuel').elements.detaillant;
+  const choisi = choix.value;
+  choix.replaceChildren(...etat.detaillants.map((d) => h('option', { value: d.nom }, d.nom)));
+  if (choisi) choix.value = choisi;
+
+  $('liste-manuels').replaceChildren(...etat.manuels.map((a, i) => h('li', {},
+    h('span', {}, `${a.detaillant} : ${a.nom} — ${prixLisible(a)}`),
+    h('button', { type: 'button', 'aria-label': `Retirer ${a.nom}`, onclick: () => retirerManuel(i) }, 'Retirer'))));
+}
+
+/** Les listes sont reconstruites à chaque affichage : on remet le focus où il était. */
+function garderFocus(redessiner) {
+  const cle = document.activeElement?.dataset?.focus;
+  redessiner();
+  if (!cle) return;
+  const cible = document.querySelector(`[data-focus="${CSS.escape(cle)}"]`);
+  if (!cible) return;
+  const repli = cible.disabled ? cible.closest('li')?.querySelector('button:not(:disabled), input') : cible;
+  repli?.focus();
+}
+
+function annoncer(message) {
+  $('annonce').textContent = message;
+}
+
+function afficher() {
+  garderFocus(() => {
+    afficherEntete();
+    afficherMenu();
+    afficherListe();
+    afficherReglages();
+  });
+}
+
+function valider() {
+  sauver();
+  afficher();
+}
+
+// ---------- Actions ----------
+
+function changer(index) {
+  const courant = etat.menu[index];
+  if (courant) etat.exclus[index] = [...new Set([...etat.exclus[index], courant])];
+  const neuf = remplacer({
+    menu: etat.menu, index, recettes, articles: articles(), detaillantsActifs: actifs(),
+    semaine: graine(), precedents: etat.precedents, exclus: etat.exclus[index],
+  });
+  // Toutes les recettes ont été refusées pour ce jour : on recommence le tour.
+  if (etat.exclus[index].includes(neuf[index])) etat.exclus[index] = [];
+  etat.menu = neuf;
+  etat.verrous[index] = false;
+  if (ouvert === index) ouvert = null;
+  valider();
+  annoncer(`${JOURS[index]} : ${recetteDe(neuf[index])?.nom ?? 'aucun repas'}`);
+}
+
+function basculerVerrou(index) {
+  etat.verrous[index] = !etat.verrous[index];
+  valider();
+}
+
+function reproposer() {
+  etat.tour += 1;
+  etat.exclus = Array.from({ length: NB_JOURS }, () => []);
+  ouvert = null;
+  proposer((i) => etat.verrous[i]);
+  valider();
+  annoncer('Nouveau menu proposé.');
+}
+
+function changerPortions(delta) {
+  etat.portions = Math.min(PORTIONS_MAX, Math.max(PORTIONS_MIN, etat.portions + delta));
+  valider();
+}
+
+function cocher(cle, coche) {
+  etat.coches = coche ? [...new Set([...etat.coches, cle])] : etat.coches.filter((c) => c !== cle);
+  sauver();
+}
+
+function activerDetaillant(index, actif) {
+  etat.detaillants[index].actif = actif;
+  valider();
+}
+
+function deplacerDetaillant(index, sens) {
+  const cible = index + sens;
+  if (cible < 0 || cible >= etat.detaillants.length) return;
+  const liste = [...etat.detaillants];
+  [liste[index], liste[cible]] = [liste[cible], liste[index]];
+  etat.detaillants = liste;
+  valider();
+}
+
+function ajouterManuel(evenement) {
+  evenement.preventDefault();
+  const form = evenement.currentTarget;
+  const erreur = $('manuel-erreur');
+  const nom = form.elements.nom.value.trim();
+  const prix = Number(form.elements.prix.value.trim().replace(/\s|\$/g, '').replace(',', '.'));
+  const detaillant = form.elements.detaillant.value;
+  const unite = form.elements.unite.value;
+  if (!nom || !DETAILLANTS.includes(detaillant) || !UNITES_MANUELLES.includes(unite)) return;
+  if (!Number.isFinite(prix) || prix <= 0) {
+    erreur.textContent = 'Entrez un prix comme 4,99.';
+    erreur.hidden = false;
+    form.elements.prix.focus();
+    return;
+  }
+  erreur.hidden = true;
+  etat.manuels = [...etat.manuels, { detaillant, nom, prix, unite, manuel: true }];
+  form.elements.nom.value = '';
+  form.elements.prix.value = '';
+  proposer((i) => etat.verrous[i]);
+  valider();
+}
+
+function retirerManuel(index) {
+  etat.manuels = etat.manuels.filter((_, i) => i !== index);
+  valider();
+}
+
+function texteListe() {
+  const liste = calculerListe();
+  const bloc = (titre, lignes, avecQuantite = true) => [
+    titre,
+    ...lignes.map((l) => {
+      const quantite = avecQuantite ? ` — ${formaterQuantite(l.quantite, l.unite)}` : '';
+      const prix = l.offre ? ` (${prixLisible(l.offre)})` : '';
+      return `☐ ${l.nom}${quantite}${prix}`;
+    }),
+    '',
+  ];
+  return [
+    ...liste.parDetaillant.flatMap((d) => bloc(d.detaillant.toUpperCase(), d.lignes)),
+    ...(liste.ailleurs.length ? bloc('PAS EN SPÉCIAL', liste.ailleurs) : []),
+    ...(liste.gardeManger.length ? bloc('GARDE-MANGER — À VÉRIFIER', liste.gardeManger, false) : []),
+  ].join('\n').trim();
+}
+
+async function copier() {
+  const bouton = $('copier');
+  try {
+    await navigator.clipboard.writeText(texteListe());
+    bouton.textContent = 'Copié';
+  } catch {
+    bouton.textContent = 'Copie impossible';
+  }
+  setTimeout(() => { bouton.textContent = 'Copier'; }, 2000);
+}
+
+// ---------- Démarrage ----------
+
+async function chargerJson(chemin) {
+  const reponse = await fetch(chemin, { cache: 'no-cache' });
+  if (!reponse.ok) throw new Error(`${chemin} : ${reponse.status}`);
+  return reponse.json();
+}
+
+function assainirSpeciaux(brut) {
+  const vide = { semaine: null, genere: null, articles: [] };
+  if (!brut || typeof brut !== 'object' || !Array.isArray(brut.articles)) return vide;
+  return {
+    semaine: /^\d{4}-\d{2}-\d{2}$/.test(brut.semaine ?? '') ? brut.semaine : null,
+    genere: texte(brut.genere),
+    articles: brut.articles.filter((a) => a && typeof a.nom === 'string' && DETAILLANTS.includes(a.detaillant))
+      .map((a) => ({
+        detaillant: a.detaillant,
+        nom: a.nom,
+        prix: typeof a.prix === 'number' && Number.isFinite(a.prix) ? a.prix : null,
+        unite: texte(a.unite) ?? '',
+        texte: texte(a.texte) ?? '',
+        valideJusqua: texte(a.valideJusqua) ?? '',
+      })),
+  };
+}
+
+async function demarrer() {
+  try {
+    const brutes = await chargerJson('recipes.json');
+    if (!Array.isArray(brutes) || brutes.length === 0) throw new Error('recipes.json vide');
+    recettes = brutes;
+  } catch {
+    $('erreur').textContent = 'Impossible de charger les recettes. Vérifiez votre connexion, puis rechargez la page.';
+    $('erreur').hidden = false;
+    return;
+  }
+  try {
+    speciaux = assainirSpeciaux(await chargerJson('data/specials.json'));
+  } catch {
+    // Fichier absent ou illisible : on continue sans rabais.
+  }
+
+  etat = lireEtat();
+  synchroniser();
+  valider();
+
+  $('reproposer').addEventListener('click', reproposer);
+  $('portions-moins').addEventListener('click', () => changerPortions(-1));
+  $('portions-plus').addEventListener('click', () => changerPortions(1));
+  $('copier').addEventListener('click', copier);
+  $('imprimer').addEventListener('click', () => window.print());
+  $('ouvrir-reglages').addEventListener('click', () => $('reglages').showModal());
+  $('fermer-reglages').addEventListener('click', () => $('reglages').close());
+  $('form-manuel').addEventListener('submit', ajouterManuel);
+}
+
+demarrer();
