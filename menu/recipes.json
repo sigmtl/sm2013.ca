@@ -1,0 +1,3186 @@
+[
+ {
+  "id": "saute-poulet-brocoli",
+  "nom": "Sauté de poulet et brocoli",
+  "minutes": 20,
+  "portions": 4,
+  "proteine": "poulet",
+  "ingredients": [
+   {
+    "nom": "Poitrines de poulet",
+    "quantite": 600,
+    "unite": "g",
+    "cles": [
+     "poitrine de poulet"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Brocoli",
+    "quantite": 2,
+    "unite": "",
+    "cles": [
+     "brocoli"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Riz",
+    "quantite": 300,
+    "unite": "g",
+    "cles": [
+     "riz"
+    ]
+   },
+   {
+    "nom": "Sauce soya",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Ail",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Gingembre moulu",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Fécule de maïs",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Huile d'olive",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Cuire le riz selon l'emballage.",
+   "Couper le poulet en lanières et le brocoli en bouquets.",
+   "Saisir le poulet 5 minutes à feu vif dans l'huile, puis ajouter le brocoli et l'ail; cuire 4 minutes.",
+   "Mélanger 60 ml de sauce soya, 125 ml d'eau, le gingembre et 15 ml de fécule; verser et laisser épaissir 2 minutes.",
+   "Servir sur le riz."
+  ]
+ },
+ {
+  "id": "fajitas-poulet",
+  "nom": "Fajitas au poulet",
+  "minutes": 20,
+  "portions": 4,
+  "proteine": "poulet",
+  "ingredients": [
+   {
+    "nom": "Poitrines de poulet",
+    "quantite": 500,
+    "unite": "g",
+    "cles": [
+     "poitrine de poulet"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Poivrons",
+    "quantite": 3,
+    "unite": "",
+    "cles": [
+     "poivron"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Oignon",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "oignon"
+    ]
+   },
+   {
+    "nom": "Tortillas",
+    "quantite": 8,
+    "unite": "",
+    "cles": [
+     "tortilla"
+    ]
+   },
+   {
+    "nom": "Crème sure",
+    "quantite": 125,
+    "unite": "ml",
+    "cles": [
+     "crème sure"
+    ]
+   },
+   {
+    "nom": "Salsa",
+    "quantite": 250,
+    "unite": "ml",
+    "cles": [
+     "salsa"
+    ]
+   },
+   {
+    "nom": "Poudre de chili",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Cumin",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Huile d'olive",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Trancher le poulet, les poivrons et l'oignon en lanières.",
+   "Saisir le poulet dans l'huile avec 10 ml de chili et 5 ml de cumin, 6 minutes.",
+   "Ajouter les légumes et cuire 5 minutes : ils doivent rester croquants.",
+   "Réchauffer les tortillas et garnir avec la salsa et la crème sure."
+  ]
+ },
+ {
+  "id": "poulet-cari-coco",
+  "nom": "Poulet au cari et lait de coco",
+  "minutes": 25,
+  "portions": 4,
+  "proteine": "poulet",
+  "ingredients": [
+   {
+    "nom": "Hauts de cuisse de poulet",
+    "quantite": 600,
+    "unite": "g",
+    "cles": [
+     "cuisse de poulet",
+     "haut de cuisse"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Lait de coco",
+    "quantite": 400,
+    "unite": "ml",
+    "cles": [
+     "lait de coco"
+    ]
+   },
+   {
+    "nom": "Épinards",
+    "quantite": 150,
+    "unite": "g",
+    "cles": [
+     "épinard"
+    ]
+   },
+   {
+    "nom": "Riz",
+    "quantite": 300,
+    "unite": "g",
+    "cles": [
+     "riz"
+    ]
+   },
+   {
+    "nom": "Oignon",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "oignon"
+    ]
+   },
+   {
+    "nom": "Poudre de cari",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Ail",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Huile d'olive",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Cuire le riz selon l'emballage.",
+   "Couper le poulet en cubes et hacher l'oignon; les faire dorer 6 minutes dans l'huile.",
+   "Ajouter l'ail et 20 ml de cari, remuer 1 minute, puis verser le lait de coco.",
+   "Laisser mijoter 10 minutes, ajouter les épinards et les laisser tomber.",
+   "Saler, poivrer et servir sur le riz."
+  ]
+ },
+ {
+  "id": "poulet-miel-moutarde",
+  "nom": "Poulet miel et moutarde sur une plaque",
+  "minutes": 30,
+  "portions": 4,
+  "proteine": "poulet",
+  "ingredients": [
+   {
+    "nom": "Hauts de cuisse de poulet",
+    "quantite": 800,
+    "unite": "g",
+    "cles": [
+     "cuisse de poulet",
+     "haut de cuisse"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Pommes de terre",
+    "quantite": 700,
+    "unite": "g",
+    "cles": [
+     "pomme de terre"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Haricots verts",
+    "quantite": 300,
+    "unite": "g",
+    "cles": [
+     "haricot vert"
+    ]
+   },
+   {
+    "nom": "Miel",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Moutarde de Dijon",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Huile d'olive",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Chauffer le four à 220 °C (425 °F).",
+   "Couper les pommes de terre en petits cubes, les enrober d'huile et les étaler sur une plaque avec le poulet.",
+   "Mélanger 45 ml de miel et 45 ml de moutarde; en badigeonner le poulet.",
+   "Cuire 15 minutes, ajouter les haricots verts, puis cuire encore 10 minutes."
+  ]
+ },
+ {
+  "id": "pates-poulet-pesto",
+  "nom": "Penne au poulet et pesto",
+  "minutes": 20,
+  "portions": 4,
+  "proteine": "poulet",
+  "ingredients": [
+   {
+    "nom": "Poitrines de poulet",
+    "quantite": 450,
+    "unite": "g",
+    "cles": [
+     "poitrine de poulet"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Penne",
+    "quantite": 400,
+    "unite": "g",
+    "cles": [
+     "penne"
+    ]
+   },
+   {
+    "nom": "Pesto",
+    "quantite": 125,
+    "unite": "ml",
+    "cles": [
+     "pesto"
+    ]
+   },
+   {
+    "nom": "Tomates",
+    "quantite": 2,
+    "unite": "",
+    "cles": [
+     "tomate"
+    ]
+   },
+   {
+    "nom": "Parmesan râpé",
+    "quantite": 50,
+    "unite": "g",
+    "cles": [
+     "parmesan"
+    ]
+   },
+   {
+    "nom": "Huile d'olive",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Cuire les penne; réserver 125 ml d'eau de cuisson.",
+   "Couper le poulet en cubes et le faire dorer 7 minutes dans l'huile.",
+   "Ajouter les tomates en dés, les pâtes, le pesto et un peu d'eau de cuisson.",
+   "Servir avec le parmesan."
+  ]
+ },
+ {
+  "id": "quesadillas-poulet",
+  "nom": "Quesadillas au poulet",
+  "minutes": 20,
+  "portions": 4,
+  "proteine": "poulet",
+  "ingredients": [
+   {
+    "nom": "Poitrines de poulet",
+    "quantite": 400,
+    "unite": "g",
+    "cles": [
+     "poitrine de poulet"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Fromage cheddar",
+    "quantite": 250,
+    "unite": "g",
+    "cles": [
+     "cheddar"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Tortillas",
+    "quantite": 8,
+    "unite": "",
+    "cles": [
+     "tortilla"
+    ]
+   },
+   {
+    "nom": "Poivrons",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "poivron"
+    ]
+   },
+   {
+    "nom": "Salsa",
+    "quantite": 250,
+    "unite": "ml",
+    "cles": [
+     "salsa"
+    ]
+   },
+   {
+    "nom": "Crème sure",
+    "quantite": 125,
+    "unite": "ml",
+    "cles": [
+     "crème sure"
+    ]
+   },
+   {
+    "nom": "Poudre de chili",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Huile d'olive",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Couper le poulet en petits dés et le cuire 6 minutes dans l'huile avec le chili et le poivron en dés.",
+   "Râper le fromage. Garnir 4 tortillas de poulet et de fromage, puis couvrir avec les 4 autres.",
+   "Dorer chaque quesadilla 2 minutes par côté dans une poêle sèche.",
+   "Couper en pointes et servir avec la salsa et la crème sure."
+  ]
+ },
+ {
+  "id": "poulet-parmesan-poele",
+  "nom": "Poulet parmesan à la poêle",
+  "minutes": 30,
+  "portions": 4,
+  "proteine": "poulet",
+  "ingredients": [
+   {
+    "nom": "Poitrines de poulet",
+    "quantite": 600,
+    "unite": "g",
+    "cles": [
+     "poitrine de poulet"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Mozzarella",
+    "quantite": 200,
+    "unite": "g",
+    "cles": [
+     "mozzarella"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Sauce tomate",
+    "quantite": 500,
+    "unite": "ml",
+    "cles": [
+     "sauce tomate",
+     "sauce pour pâtes"
+    ]
+   },
+   {
+    "nom": "Spaghetti",
+    "quantite": 350,
+    "unite": "g",
+    "cles": [
+     "spaghetti"
+    ]
+   },
+   {
+    "nom": "Chapelure",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Origan",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Huile d'olive",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Cuire les spaghetti.",
+   "Couper les poitrines en deux sur l'épaisseur, les paner dans la chapelure assaisonnée d'origan.",
+   "Dorer le poulet 4 minutes par côté dans l'huile.",
+   "Verser la sauce tomate autour, couvrir le poulet de mozzarella, mettre un couvercle et cuire 5 minutes.",
+   "Servir sur les pâtes."
+  ]
+ },
+ {
+  "id": "salade-cesar-poulet",
+  "nom": "Salade César au poulet",
+  "minutes": 20,
+  "portions": 4,
+  "proteine": "poulet",
+  "ingredients": [
+   {
+    "nom": "Poitrines de poulet",
+    "quantite": 500,
+    "unite": "g",
+    "cles": [
+     "poitrine de poulet"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Bacon",
+    "quantite": 150,
+    "unite": "g",
+    "cles": [
+     "bacon"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Laitue",
+    "quantite": 2,
+    "unite": "",
+    "cles": [
+     "laitue"
+    ]
+   },
+   {
+    "nom": "Parmesan râpé",
+    "quantite": 50,
+    "unite": "g",
+    "cles": [
+     "parmesan"
+    ]
+   },
+   {
+    "nom": "Citron",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "citron"
+    ]
+   },
+   {
+    "nom": "Mayonnaise",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Moutarde de Dijon",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Ail",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Cuire le bacon jusqu'à ce qu'il soit croustillant, puis l'émietter.",
+   "Dans la même poêle, cuire le poulet 6 minutes par côté; le trancher.",
+   "Fouetter 80 ml de mayonnaise, le jus du citron, 5 ml de moutarde et l'ail haché.",
+   "Mélanger la laitue déchiquetée avec la vinaigrette; garnir de poulet, de bacon et de parmesan."
+  ]
+ },
+ {
+  "id": "riz-frit-poulet",
+  "nom": "Riz frit au poulet",
+  "minutes": 25,
+  "portions": 4,
+  "proteine": "poulet",
+  "ingredients": [
+   {
+    "nom": "Poitrines de poulet",
+    "quantite": 400,
+    "unite": "g",
+    "cles": [
+     "poitrine de poulet"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Œufs",
+    "quantite": 3,
+    "unite": "",
+    "cles": [
+     "oeuf"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Pois verts surgelés",
+    "quantite": 200,
+    "unite": "g",
+    "cles": [
+     "pois vert"
+    ]
+   },
+   {
+    "nom": "Carottes",
+    "quantite": 2,
+    "unite": "",
+    "cles": [
+     "carotte"
+    ]
+   },
+   {
+    "nom": "Riz",
+    "quantite": 300,
+    "unite": "g",
+    "cles": [
+     "riz"
+    ]
+   },
+   {
+    "nom": "Sauce soya",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Huile de sésame",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Ail",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Huile d'olive",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Cuire le riz et l'étaler sur une assiette pour le refroidir.",
+   "Faire sauter le poulet en dés et les carottes en petits dés 6 minutes; réserver.",
+   "Brouiller les œufs dans la poêle, puis ajouter le riz, le poulet, les pois et l'ail.",
+   "Arroser de 45 ml de sauce soya et d'un filet d'huile de sésame; faire sauter 3 minutes."
+  ]
+ },
+ {
+  "id": "tacos-boeuf",
+  "nom": "Tacos au bœuf haché",
+  "minutes": 20,
+  "portions": 4,
+  "proteine": "boeuf",
+  "ingredients": [
+   {
+    "nom": "Bœuf haché",
+    "quantite": 500,
+    "unite": "g",
+    "cles": [
+     "boeuf haché"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Tortillas",
+    "quantite": 8,
+    "unite": "",
+    "cles": [
+     "tortilla"
+    ]
+   },
+   {
+    "nom": "Fromage cheddar",
+    "quantite": 150,
+    "unite": "g",
+    "cles": [
+     "cheddar"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Laitue",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "laitue"
+    ]
+   },
+   {
+    "nom": "Tomates",
+    "quantite": 2,
+    "unite": "",
+    "cles": [
+     "tomate"
+    ]
+   },
+   {
+    "nom": "Salsa",
+    "quantite": 250,
+    "unite": "ml",
+    "cles": [
+     "salsa"
+    ]
+   },
+   {
+    "nom": "Poudre de chili",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Cumin",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Faire brunir le bœuf 7 minutes en l'émiettant; égoutter le gras.",
+   "Ajouter 15 ml de chili, 5 ml de cumin et 80 ml d'eau; mijoter 3 minutes.",
+   "Râper le fromage, émincer la laitue et couper les tomates en dés.",
+   "Réchauffer les tortillas et laisser chacun garnir son taco."
+  ]
+ },
+ {
+  "id": "spaghetti-sauce-viande",
+  "nom": "Spaghetti sauce à la viande express",
+  "minutes": 25,
+  "portions": 4,
+  "proteine": "boeuf",
+  "ingredients": [
+   {
+    "nom": "Bœuf haché",
+    "quantite": 500,
+    "unite": "g",
+    "cles": [
+     "boeuf haché"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Spaghetti",
+    "quantite": 400,
+    "unite": "g",
+    "cles": [
+     "spaghetti"
+    ]
+   },
+   {
+    "nom": "Sauce tomate",
+    "quantite": 700,
+    "unite": "ml",
+    "cles": [
+     "sauce tomate",
+     "sauce pour pâtes"
+    ]
+   },
+   {
+    "nom": "Champignons",
+    "quantite": 227,
+    "unite": "g",
+    "cles": [
+     "champignon"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Oignon",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "oignon"
+    ]
+   },
+   {
+    "nom": "Ail",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Origan",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Huile d'olive",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Cuire les spaghetti.",
+   "Faire revenir l'oignon haché et les champignons tranchés 4 minutes dans l'huile.",
+   "Ajouter le bœuf et l'ail; cuire 6 minutes en émiettant.",
+   "Verser la sauce tomate, ajouter l'origan et laisser mijoter 10 minutes.",
+   "Servir la sauce sur les pâtes."
+  ]
+ },
+ {
+  "id": "hamburgers-maison",
+  "nom": "Hamburgers maison",
+  "minutes": 20,
+  "portions": 4,
+  "proteine": "boeuf",
+  "ingredients": [
+   {
+    "nom": "Bœuf haché",
+    "quantite": 600,
+    "unite": "g",
+    "cles": [
+     "boeuf haché"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Pains à hamburger",
+    "quantite": 4,
+    "unite": "",
+    "cles": [
+     "pain hamburger",
+     "pain a hamburger"
+    ]
+   },
+   {
+    "nom": "Fromage cheddar",
+    "quantite": 100,
+    "unite": "g",
+    "cles": [
+     "cheddar"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Laitue",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "laitue"
+    ]
+   },
+   {
+    "nom": "Tomates",
+    "quantite": 2,
+    "unite": "",
+    "cles": [
+     "tomate"
+    ]
+   },
+   {
+    "nom": "Ketchup",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Moutarde de Dijon",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Façonner 4 galettes, saler et poivrer généreusement.",
+   "Cuire 4 à 5 minutes par côté à la poêle ou sur le gril, jusqu'à ce que le centre ne soit plus rosé.",
+   "Déposer une tranche de fromage sur chaque galette pendant la dernière minute.",
+   "Griller les pains et garnir de laitue, de tomate et de condiments."
+  ]
+ },
+ {
+  "id": "pate-chinois-express",
+  "nom": "Pâté chinois express",
+  "minutes": 30,
+  "portions": 4,
+  "proteine": "boeuf",
+  "ingredients": [
+   {
+    "nom": "Bœuf haché",
+    "quantite": 500,
+    "unite": "g",
+    "cles": [
+     "boeuf haché"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Pommes de terre",
+    "quantite": 800,
+    "unite": "g",
+    "cles": [
+     "pomme de terre"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Maïs en grains",
+    "quantite": 340,
+    "unite": "g",
+    "cles": [
+     "maïs en grain"
+    ]
+   },
+   {
+    "nom": "Oignon",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "oignon"
+    ]
+   },
+   {
+    "nom": "Lait",
+    "quantite": 100,
+    "unite": "ml",
+    "cles": [
+     "lait 2",
+     "lait 3 25"
+    ]
+   },
+   {
+    "nom": "Beurre",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Cuire les pommes de terre en petits cubes 12 minutes dans l'eau bouillante salée.",
+   "Pendant ce temps, faire brunir le bœuf avec l'oignon haché 8 minutes; saler et poivrer.",
+   "Piler les pommes de terre avec le lait et une noix de beurre.",
+   "Dans un plat, étager le bœuf, le maïs et la purée.",
+   "Passer 4 minutes sous le gril du four pour dorer."
+  ]
+ },
+ {
+  "id": "saute-boeuf-poivrons",
+  "nom": "Sauté de bœuf aux poivrons",
+  "minutes": 20,
+  "portions": 4,
+  "proteine": "boeuf",
+  "ingredients": [
+   {
+    "nom": "Bifteck de surlonge",
+    "quantite": 500,
+    "unite": "g",
+    "cles": [
+     "surlonge",
+     "bifteck"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Poivrons",
+    "quantite": 3,
+    "unite": "",
+    "cles": [
+     "poivron"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Oignon",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "oignon"
+    ]
+   },
+   {
+    "nom": "Riz",
+    "quantite": 300,
+    "unite": "g",
+    "cles": [
+     "riz"
+    ]
+   },
+   {
+    "nom": "Sauce soya",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Fécule de maïs",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Ail",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Huile d'olive",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Cuire le riz selon l'emballage.",
+   "Trancher le bœuf en fines lanières et l'enrober de 15 ml de fécule.",
+   "Saisir le bœuf 2 minutes à feu très vif; réserver.",
+   "Faire sauter les poivrons et l'oignon en lanières 4 minutes, remettre le bœuf avec l'ail et 60 ml de sauce soya.",
+   "Servir sur le riz."
+  ]
+ },
+ {
+  "id": "chili-rapide",
+  "nom": "Chili rapide",
+  "minutes": 30,
+  "portions": 4,
+  "proteine": "boeuf",
+  "ingredients": [
+   {
+    "nom": "Bœuf haché",
+    "quantite": 500,
+    "unite": "g",
+    "cles": [
+     "boeuf haché"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Haricots noirs en conserve",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "haricot noir"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Tomates en dés en conserve",
+    "quantite": 2,
+    "unite": "",
+    "cles": [
+     "tomate en dés"
+    ]
+   },
+   {
+    "nom": "Poivrons",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "poivron"
+    ]
+   },
+   {
+    "nom": "Oignon",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "oignon"
+    ]
+   },
+   {
+    "nom": "Poudre de chili",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Cumin",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Ail",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Faire brunir le bœuf avec l'oignon et le poivron hachés, 7 minutes.",
+   "Ajouter l'ail, 30 ml de chili et 10 ml de cumin; remuer 1 minute.",
+   "Verser les tomates et les haricots rincés; laisser mijoter 15 minutes.",
+   "Rectifier l'assaisonnement et servir."
+  ]
+ },
+ {
+  "id": "macaroni-boeuf-fromage",
+  "nom": "Macaroni au bœuf et fromage",
+  "minutes": 25,
+  "portions": 4,
+  "proteine": "boeuf",
+  "ingredients": [
+   {
+    "nom": "Bœuf haché",
+    "quantite": 450,
+    "unite": "g",
+    "cles": [
+     "boeuf haché"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Macaroni",
+    "quantite": 350,
+    "unite": "g",
+    "cles": [
+     "macaroni"
+    ]
+   },
+   {
+    "nom": "Fromage cheddar",
+    "quantite": 200,
+    "unite": "g",
+    "cles": [
+     "cheddar"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Sauce tomate",
+    "quantite": 400,
+    "unite": "ml",
+    "cles": [
+     "sauce tomate",
+     "sauce pour pâtes"
+    ]
+   },
+   {
+    "nom": "Oignon",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "oignon"
+    ]
+   },
+   {
+    "nom": "Paprika",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Cuire les macaroni.",
+   "Faire brunir le bœuf avec l'oignon haché, 7 minutes; assaisonner de paprika.",
+   "Ajouter la sauce tomate et les macaroni égouttés; réchauffer 3 minutes.",
+   "Incorporer le fromage râpé hors du feu et servir."
+  ]
+ },
+ {
+  "id": "bifteck-champignons",
+  "nom": "Bifteck aux champignons",
+  "minutes": 30,
+  "portions": 4,
+  "proteine": "boeuf",
+  "ingredients": [
+   {
+    "nom": "Bifteck de surlonge",
+    "quantite": 600,
+    "unite": "g",
+    "cles": [
+     "surlonge",
+     "bifteck"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Champignons",
+    "quantite": 300,
+    "unite": "g",
+    "cles": [
+     "champignon"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Pommes de terre",
+    "quantite": 700,
+    "unite": "g",
+    "cles": [
+     "pomme de terre"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Crème à cuisson 15 %",
+    "quantite": 125,
+    "unite": "ml",
+    "cles": [
+     "crème à cuisson",
+     "crème 15"
+    ]
+   },
+   {
+    "nom": "Beurre",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Ail",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Cuire les pommes de terre en quartiers 15 minutes dans l'eau bouillante salée.",
+   "Saler et poivrer les biftecks; les saisir 3 minutes par côté dans le beurre. Laisser reposer.",
+   "Dans la même poêle, dorer les champignons tranchés et l'ail 5 minutes.",
+   "Ajouter la crème et laisser réduire 2 minutes; napper les biftecks."
+  ]
+ },
+ {
+  "id": "cotelettes-porc-erable",
+  "nom": "Côtelettes de porc à l'érable",
+  "minutes": 30,
+  "portions": 4,
+  "proteine": "porc",
+  "ingredients": [
+   {
+    "nom": "Côtelettes de porc",
+    "quantite": 700,
+    "unite": "g",
+    "cles": [
+     "côtelette de porc"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Patates douces",
+    "quantite": 600,
+    "unite": "g",
+    "cles": [
+     "patate douce"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Haricots verts",
+    "quantite": 300,
+    "unite": "g",
+    "cles": [
+     "haricot vert"
+    ]
+   },
+   {
+    "nom": "Sirop d'érable",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Moutarde de Dijon",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Huile d'olive",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Chauffer le four à 220 °C (425 °F). Rôtir les patates douces en cubes 20 minutes sur une plaque huilée.",
+   "Saisir les côtelettes 4 minutes par côté dans une poêle.",
+   "Ajouter 45 ml de sirop d'érable et 15 ml de moutarde; enrober et laisser réduire 2 minutes.",
+   "Cuire les haricots verts 4 minutes à l'eau bouillante et servir avec le reste."
+  ]
+ },
+ {
+  "id": "filet-porc-moutarde",
+  "nom": "Médaillons de porc à la moutarde",
+  "minutes": 25,
+  "portions": 4,
+  "proteine": "porc",
+  "ingredients": [
+   {
+    "nom": "Filet de porc",
+    "quantite": 600,
+    "unite": "g",
+    "cles": [
+     "filet de porc"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Champignons",
+    "quantite": 227,
+    "unite": "g",
+    "cles": [
+     "champignon"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Crème à cuisson 15 %",
+    "quantite": 150,
+    "unite": "ml",
+    "cles": [
+     "crème à cuisson",
+     "crème 15"
+    ]
+   },
+   {
+    "nom": "Riz",
+    "quantite": 300,
+    "unite": "g",
+    "cles": [
+     "riz"
+    ]
+   },
+   {
+    "nom": "Moutarde de Dijon",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Ail",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Beurre",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Cuire le riz selon l'emballage.",
+   "Trancher le filet en médaillons de 2 cm; saler et poivrer.",
+   "Dorer les médaillons 3 minutes par côté dans le beurre; réserver.",
+   "Dorer les champignons et l'ail, ajouter la crème et 30 ml de moutarde.",
+   "Remettre le porc 3 minutes dans la sauce et servir sur le riz."
+  ]
+ },
+ {
+  "id": "saucisses-poivrons-penne",
+  "nom": "Penne aux saucisses et poivrons",
+  "minutes": 25,
+  "portions": 4,
+  "proteine": "porc",
+  "ingredients": [
+   {
+    "nom": "Saucisses italiennes",
+    "quantite": 500,
+    "unite": "g",
+    "cles": [
+     "saucisse italienne",
+     "saucisse"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Poivrons",
+    "quantite": 3,
+    "unite": "",
+    "cles": [
+     "poivron"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Oignon",
+    "quantite": 2,
+    "unite": "",
+    "cles": [
+     "oignon"
+    ]
+   },
+   {
+    "nom": "Penne",
+    "quantite": 350,
+    "unite": "g",
+    "cles": [
+     "penne"
+    ]
+   },
+   {
+    "nom": "Tomates en dés en conserve",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "tomate en dés"
+    ]
+   },
+   {
+    "nom": "Origan",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Huile d'olive",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Cuire les penne.",
+   "Couper les saucisses en rondelles et les faire dorer 8 minutes dans l'huile.",
+   "Ajouter les poivrons et les oignons en lanières; cuire 5 minutes.",
+   "Verser les tomates, ajouter l'origan et mijoter 5 minutes; mélanger aux pâtes."
+  ]
+ },
+ {
+  "id": "boulettes-porc-asiatiques",
+  "nom": "Boulettes de porc à l'asiatique",
+  "minutes": 30,
+  "portions": 4,
+  "proteine": "porc",
+  "ingredients": [
+   {
+    "nom": "Porc haché",
+    "quantite": 500,
+    "unite": "g",
+    "cles": [
+     "porc haché"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Brocoli",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "brocoli"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Carottes",
+    "quantite": 2,
+    "unite": "",
+    "cles": [
+     "carotte"
+    ]
+   },
+   {
+    "nom": "Nouilles aux œufs",
+    "quantite": 300,
+    "unite": "g",
+    "cles": [
+     "nouille aux oeufs",
+     "nouille chinoise"
+    ]
+   },
+   {
+    "nom": "Sauce soya",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Miel",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Gingembre moulu",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Ail",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Huile de sésame",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Chapelure",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Mélanger le porc, 60 ml de chapelure, l'ail et le gingembre; façonner 20 petites boulettes.",
+   "Dorer les boulettes 10 minutes à la poêle en les retournant.",
+   "Cuire les nouilles avec le brocoli et les carottes tranchées, 4 minutes; égoutter.",
+   "Ajouter 60 ml de sauce soya et 30 ml de miel aux boulettes; enrober.",
+   "Servir sur les nouilles avec un filet d'huile de sésame."
+  ]
+ },
+ {
+  "id": "gratin-jambon-chou-fleur",
+  "nom": "Gratin de jambon et chou-fleur",
+  "minutes": 30,
+  "portions": 4,
+  "proteine": "porc",
+  "ingredients": [
+   {
+    "nom": "Jambon cuit",
+    "quantite": 300,
+    "unite": "g",
+    "cles": [
+     "jambon"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Chou-fleur",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "chou-fleur"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Fromage cheddar",
+    "quantite": 200,
+    "unite": "g",
+    "cles": [
+     "cheddar"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Lait",
+    "quantite": 300,
+    "unite": "ml",
+    "cles": [
+     "lait 2",
+     "lait 3 25"
+    ]
+   },
+   {
+    "nom": "Beurre",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Farine",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Cuire le chou-fleur en bouquets 6 minutes à l'eau bouillante; égoutter.",
+   "Fondre 30 ml de beurre, ajouter 30 ml de farine, puis le lait en fouettant jusqu'à épaississement.",
+   "Incorporer la moitié du fromage râpé et le jambon en dés.",
+   "Verser sur le chou-fleur dans un plat, couvrir du reste de fromage et gratiner 8 minutes à 220 °C (425 °F)."
+  ]
+ },
+ {
+  "id": "spaghetti-carbonara",
+  "nom": "Spaghetti carbonara",
+  "minutes": 20,
+  "portions": 4,
+  "proteine": "porc",
+  "ingredients": [
+   {
+    "nom": "Bacon",
+    "quantite": 250,
+    "unite": "g",
+    "cles": [
+     "bacon"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Œufs",
+    "quantite": 3,
+    "unite": "",
+    "cles": [
+     "oeuf"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Spaghetti",
+    "quantite": 400,
+    "unite": "g",
+    "cles": [
+     "spaghetti"
+    ]
+   },
+   {
+    "nom": "Parmesan râpé",
+    "quantite": 80,
+    "unite": "g",
+    "cles": [
+     "parmesan"
+    ]
+   },
+   {
+    "nom": "Ail",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Cuire les spaghetti; réserver 125 ml d'eau de cuisson.",
+   "Cuire le bacon en morceaux avec l'ail jusqu'à ce qu'il soit croustillant.",
+   "Battre les œufs avec le parmesan et beaucoup de poivre.",
+   "Hors du feu, mélanger les pâtes chaudes au bacon, puis aux œufs, en ajoutant un peu d'eau de cuisson pour une sauce crémeuse."
+  ]
+ },
+ {
+  "id": "saumon-erable",
+  "nom": "Saumon à l'érable",
+  "minutes": 20,
+  "portions": 4,
+  "proteine": "poisson",
+  "ingredients": [
+   {
+    "nom": "Filets de saumon",
+    "quantite": 600,
+    "unite": "g",
+    "cles": [
+     "saumon"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Brocoli",
+    "quantite": 2,
+    "unite": "",
+    "cles": [
+     "brocoli"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Riz",
+    "quantite": 300,
+    "unite": "g",
+    "cles": [
+     "riz"
+    ]
+   },
+   {
+    "nom": "Sirop d'érable",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sauce soya",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Ail",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Chauffer le four à 220 °C (425 °F) et cuire le riz.",
+   "Mélanger 45 ml de sirop d'érable, 30 ml de sauce soya et l'ail.",
+   "Déposer le saumon et le brocoli sur une plaque; badigeonner le saumon de sauce.",
+   "Cuire 12 minutes, jusqu'à ce que le saumon se défasse à la fourchette."
+  ]
+ },
+ {
+  "id": "poisson-pane",
+  "nom": "Poisson pané croustillant",
+  "minutes": 25,
+  "portions": 4,
+  "proteine": "poisson",
+  "ingredients": [
+   {
+    "nom": "Filets de poisson blanc",
+    "quantite": 600,
+    "unite": "g",
+    "cles": [
+     "tilapia",
+     "morue",
+     "aiglefin",
+     "sole",
+     "goberge"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Pommes de terre",
+    "quantite": 700,
+    "unite": "g",
+    "cles": [
+     "pomme de terre"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Œufs",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "oeuf"
+    ]
+   },
+   {
+    "nom": "Citron",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "citron"
+    ]
+   },
+   {
+    "nom": "Chapelure",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Farine",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Huile d'olive",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Mayonnaise",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Cuire les pommes de terre en cubes 12 minutes à l'eau bouillante, puis les faire dorer à la poêle.",
+   "Passer le poisson dans la farine, l'œuf battu, puis la chapelure.",
+   "Dorer le poisson 3 minutes par côté dans l'huile.",
+   "Servir avec des quartiers de citron et de la mayonnaise."
+  ]
+ },
+ {
+  "id": "tacos-poisson",
+  "nom": "Tacos de poisson",
+  "minutes": 20,
+  "portions": 4,
+  "proteine": "poisson",
+  "ingredients": [
+   {
+    "nom": "Filets de poisson blanc",
+    "quantite": 500,
+    "unite": "g",
+    "cles": [
+     "tilapia",
+     "morue",
+     "aiglefin",
+     "sole",
+     "goberge"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Tortillas",
+    "quantite": 8,
+    "unite": "",
+    "cles": [
+     "tortilla"
+    ]
+   },
+   {
+    "nom": "Laitue",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "laitue"
+    ]
+   },
+   {
+    "nom": "Citron",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "citron"
+    ]
+   },
+   {
+    "nom": "Crème sure",
+    "quantite": 125,
+    "unite": "ml",
+    "cles": [
+     "crème sure"
+    ]
+   },
+   {
+    "nom": "Salsa",
+    "quantite": 250,
+    "unite": "ml",
+    "cles": [
+     "salsa"
+    ]
+   },
+   {
+    "nom": "Poudre de chili",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Cumin",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Huile d'olive",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Assaisonner le poisson de chili et de cumin.",
+   "Le cuire 3 minutes par côté dans l'huile, puis l'émietter grossièrement.",
+   "Mélanger la crème sure avec le jus de la moitié du citron.",
+   "Garnir les tortillas chaudes de poisson, de laitue émincée, de salsa et de crème citronnée."
+  ]
+ },
+ {
+  "id": "spaghetti-crevettes-ail",
+  "nom": "Spaghetti aux crevettes et à l'ail",
+  "minutes": 20,
+  "portions": 4,
+  "proteine": "poisson",
+  "ingredients": [
+   {
+    "nom": "Crevettes",
+    "quantite": 450,
+    "unite": "g",
+    "cles": [
+     "crevette"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Spaghetti",
+    "quantite": 400,
+    "unite": "g",
+    "cles": [
+     "spaghetti"
+    ]
+   },
+   {
+    "nom": "Tomates",
+    "quantite": 2,
+    "unite": "",
+    "cles": [
+     "tomate"
+    ]
+   },
+   {
+    "nom": "Épinards",
+    "quantite": 150,
+    "unite": "g",
+    "cles": [
+     "épinard"
+    ]
+   },
+   {
+    "nom": "Citron",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "citron"
+    ]
+   },
+   {
+    "nom": "Ail",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Beurre",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Huile d'olive",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Cuire les spaghetti; réserver un peu d'eau de cuisson.",
+   "Faire revenir beaucoup d'ail dans le beurre et l'huile 1 minute.",
+   "Ajouter les crevettes et les cuire 3 minutes, jusqu'à ce qu'elles soient roses.",
+   "Ajouter les tomates en dés, les épinards, le jus du citron et les pâtes; mélanger 1 minute."
+  ]
+ },
+ {
+  "id": "penne-thon-citron",
+  "nom": "Penne au thon et au citron",
+  "minutes": 20,
+  "portions": 4,
+  "proteine": "poisson",
+  "ingredients": [
+   {
+    "nom": "Thon en conserve",
+    "quantite": 2,
+    "unite": "",
+    "cles": [
+     "thon"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Penne",
+    "quantite": 400,
+    "unite": "g",
+    "cles": [
+     "penne"
+    ]
+   },
+   {
+    "nom": "Pois verts surgelés",
+    "quantite": 200,
+    "unite": "g",
+    "cles": [
+     "pois vert"
+    ]
+   },
+   {
+    "nom": "Crème à cuisson 15 %",
+    "quantite": 150,
+    "unite": "ml",
+    "cles": [
+     "crème à cuisson",
+     "crème 15"
+    ]
+   },
+   {
+    "nom": "Citron",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "citron"
+    ]
+   },
+   {
+    "nom": "Parmesan râpé",
+    "quantite": 50,
+    "unite": "g",
+    "cles": [
+     "parmesan"
+    ]
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Cuire les penne; ajouter les pois 2 minutes avant la fin.",
+   "Égoutter, puis remettre dans la casserole avec la crème, le zeste et le jus du citron.",
+   "Incorporer le thon égoutté et réchauffer 2 minutes.",
+   "Poivrer et servir avec le parmesan."
+  ]
+ },
+ {
+  "id": "saumon-couscous-courgettes",
+  "nom": "Saumon poêlé, couscous aux courgettes",
+  "minutes": 20,
+  "portions": 4,
+  "proteine": "poisson",
+  "ingredients": [
+   {
+    "nom": "Filets de saumon",
+    "quantite": 600,
+    "unite": "g",
+    "cles": [
+     "saumon"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Courgettes",
+    "quantite": 2,
+    "unite": "",
+    "cles": [
+     "courgette",
+     "zucchini"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Couscous",
+    "quantite": 250,
+    "unite": "g",
+    "cles": [
+     "couscous"
+    ]
+   },
+   {
+    "nom": "Citron",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "citron"
+    ]
+   },
+   {
+    "nom": "Huile d'olive",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Herbes de Provence",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Verser 310 ml d'eau bouillante sur le couscous, couvrir et laisser gonfler 5 minutes.",
+   "Faire sauter les courgettes en dés 4 minutes dans l'huile; les mélanger au couscous.",
+   "Assaisonner le saumon d'herbes, de sel et de poivre; le cuire 4 minutes par côté.",
+   "Servir avec des quartiers de citron."
+  ]
+ },
+ {
+  "id": "saute-crevettes-legumes",
+  "nom": "Sauté de crevettes aux légumes",
+  "minutes": 20,
+  "portions": 4,
+  "proteine": "poisson",
+  "ingredients": [
+   {
+    "nom": "Crevettes",
+    "quantite": 450,
+    "unite": "g",
+    "cles": [
+     "crevette"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Poivrons",
+    "quantite": 2,
+    "unite": "",
+    "cles": [
+     "poivron"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Brocoli",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "brocoli"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Riz",
+    "quantite": 300,
+    "unite": "g",
+    "cles": [
+     "riz"
+    ]
+   },
+   {
+    "nom": "Sauce soya",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Gingembre moulu",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Ail",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Fécule de maïs",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Huile d'olive",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Cuire le riz selon l'emballage.",
+   "Faire sauter le brocoli en bouquets et les poivrons en lanières 4 minutes à feu vif.",
+   "Ajouter les crevettes, l'ail et le gingembre; cuire 3 minutes.",
+   "Verser 60 ml de sauce soya mélangée à 10 ml de fécule et 80 ml d'eau; laisser épaissir et servir sur le riz."
+  ]
+ },
+ {
+  "id": "cari-pois-chiches",
+  "nom": "Cari de pois chiches",
+  "minutes": 25,
+  "portions": 4,
+  "proteine": "vegetarien",
+  "ingredients": [
+   {
+    "nom": "Pois chiches en conserve",
+    "quantite": 2,
+    "unite": "",
+    "cles": [
+     "pois chiche"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Lait de coco",
+    "quantite": 400,
+    "unite": "ml",
+    "cles": [
+     "lait de coco"
+    ]
+   },
+   {
+    "nom": "Tomates en dés en conserve",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "tomate en dés"
+    ]
+   },
+   {
+    "nom": "Épinards",
+    "quantite": 150,
+    "unite": "g",
+    "cles": [
+     "épinard"
+    ]
+   },
+   {
+    "nom": "Riz",
+    "quantite": 300,
+    "unite": "g",
+    "cles": [
+     "riz"
+    ]
+   },
+   {
+    "nom": "Oignon",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "oignon"
+    ]
+   },
+   {
+    "nom": "Poudre de cari",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Ail",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Huile d'olive",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Cuire le riz selon l'emballage.",
+   "Faire revenir l'oignon haché 4 minutes, puis ajouter l'ail et 20 ml de cari.",
+   "Ajouter les pois chiches rincés, les tomates et le lait de coco; mijoter 12 minutes.",
+   "Incorporer les épinards, saler et servir sur le riz."
+  ]
+ },
+ {
+  "id": "tofu-saute-legumes",
+  "nom": "Sauté de tofu croustillant aux légumes",
+  "minutes": 25,
+  "portions": 4,
+  "proteine": "vegetarien",
+  "ingredients": [
+   {
+    "nom": "Tofu ferme",
+    "quantite": 450,
+    "unite": "g",
+    "cles": [
+     "tofu"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Brocoli",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "brocoli"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Poivrons",
+    "quantite": 2,
+    "unite": "",
+    "cles": [
+     "poivron"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Riz",
+    "quantite": 300,
+    "unite": "g",
+    "cles": [
+     "riz"
+    ]
+   },
+   {
+    "nom": "Sauce soya",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Fécule de maïs",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Ail",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Huile de sésame",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Huile d'olive",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Cuire le riz selon l'emballage.",
+   "Éponger le tofu, le couper en cubes et l'enrober de 30 ml de fécule.",
+   "Dorer le tofu 8 minutes dans l'huile en le retournant; réserver.",
+   "Faire sauter le brocoli et les poivrons 4 minutes, remettre le tofu avec l'ail et 60 ml de sauce soya.",
+   "Servir sur le riz avec un filet d'huile de sésame."
+  ]
+ },
+ {
+  "id": "burritos-haricots-noirs",
+  "nom": "Burritos aux haricots noirs",
+  "minutes": 20,
+  "portions": 4,
+  "proteine": "vegetarien",
+  "ingredients": [
+   {
+    "nom": "Haricots noirs en conserve",
+    "quantite": 2,
+    "unite": "",
+    "cles": [
+     "haricot noir"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Fromage cheddar",
+    "quantite": 150,
+    "unite": "g",
+    "cles": [
+     "cheddar"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Tortillas",
+    "quantite": 8,
+    "unite": "",
+    "cles": [
+     "tortilla"
+    ]
+   },
+   {
+    "nom": "Riz",
+    "quantite": 200,
+    "unite": "g",
+    "cles": [
+     "riz"
+    ]
+   },
+   {
+    "nom": "Maïs en grains",
+    "quantite": 200,
+    "unite": "g",
+    "cles": [
+     "maïs en grain"
+    ]
+   },
+   {
+    "nom": "Salsa",
+    "quantite": 250,
+    "unite": "ml",
+    "cles": [
+     "salsa"
+    ]
+   },
+   {
+    "nom": "Cumin",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Poudre de chili",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Cuire le riz selon l'emballage.",
+   "Réchauffer les haricots rincés avec le maïs, le cumin, le chili et la moitié de la salsa, 5 minutes.",
+   "Répartir le riz, les haricots et le fromage râpé sur les tortillas; rouler serré.",
+   "Dorer les burritos 2 minutes par côté dans une poêle et servir avec le reste de la salsa."
+  ]
+ },
+ {
+  "id": "tortellinis-sauce-rosee",
+  "nom": "Tortellinis sauce rosée",
+  "minutes": 15,
+  "portions": 4,
+  "proteine": "vegetarien",
+  "ingredients": [
+   {
+    "nom": "Tortellinis au fromage",
+    "quantite": 700,
+    "unite": "g",
+    "cles": [
+     "tortellini"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Sauce tomate",
+    "quantite": 400,
+    "unite": "ml",
+    "cles": [
+     "sauce tomate",
+     "sauce pour pâtes"
+    ]
+   },
+   {
+    "nom": "Crème à cuisson 15 %",
+    "quantite": 150,
+    "unite": "ml",
+    "cles": [
+     "crème à cuisson",
+     "crème 15"
+    ]
+   },
+   {
+    "nom": "Épinards",
+    "quantite": 150,
+    "unite": "g",
+    "cles": [
+     "épinard"
+    ]
+   },
+   {
+    "nom": "Parmesan râpé",
+    "quantite": 50,
+    "unite": "g",
+    "cles": [
+     "parmesan"
+    ]
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Cuire les tortellinis selon l'emballage.",
+   "Réchauffer la sauce tomate avec la crème dans une grande poêle.",
+   "Ajouter les épinards et les laisser tomber 1 minute.",
+   "Incorporer les tortellinis égouttés et servir avec le parmesan."
+  ]
+ },
+ {
+  "id": "dahl-lentilles",
+  "nom": "Dahl de lentilles",
+  "minutes": 25,
+  "portions": 4,
+  "proteine": "vegetarien",
+  "ingredients": [
+   {
+    "nom": "Lentilles en conserve",
+    "quantite": 2,
+    "unite": "",
+    "cles": [
+     "lentille"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Tomates en dés en conserve",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "tomate en dés"
+    ]
+   },
+   {
+    "nom": "Lait de coco",
+    "quantite": 400,
+    "unite": "ml",
+    "cles": [
+     "lait de coco"
+    ]
+   },
+   {
+    "nom": "Oignon",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "oignon"
+    ]
+   },
+   {
+    "nom": "Pains naan",
+    "quantite": 4,
+    "unite": "",
+    "cles": [
+     "naan"
+    ]
+   },
+   {
+    "nom": "Poudre de cari",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Cumin",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Ail",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Huile d'olive",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Faire revenir l'oignon haché 4 minutes dans l'huile.",
+   "Ajouter l'ail, 15 ml de cari et 5 ml de cumin; remuer 1 minute.",
+   "Ajouter les lentilles rincées, les tomates et le lait de coco; mijoter 15 minutes.",
+   "Saler et servir avec les pains naan réchauffés."
+  ]
+ },
+ {
+  "id": "gnocchis-champignons",
+  "nom": "Gnocchis poêlés aux champignons",
+  "minutes": 20,
+  "portions": 4,
+  "proteine": "vegetarien",
+  "ingredients": [
+   {
+    "nom": "Gnocchis",
+    "quantite": 800,
+    "unite": "g",
+    "cles": [
+     "gnocchi"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Champignons",
+    "quantite": 300,
+    "unite": "g",
+    "cles": [
+     "champignon"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Épinards",
+    "quantite": 150,
+    "unite": "g",
+    "cles": [
+     "épinard"
+    ]
+   },
+   {
+    "nom": "Crème à cuisson 15 %",
+    "quantite": 150,
+    "unite": "ml",
+    "cles": [
+     "crème à cuisson",
+     "crème 15"
+    ]
+   },
+   {
+    "nom": "Parmesan râpé",
+    "quantite": 50,
+    "unite": "g",
+    "cles": [
+     "parmesan"
+    ]
+   },
+   {
+    "nom": "Ail",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Beurre",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Dorer les gnocchis 6 minutes dans le beurre, sans les faire bouillir avant; réserver.",
+   "Dans la même poêle, dorer les champignons tranchés et l'ail 5 minutes.",
+   "Ajouter la crème et les épinards; laisser réduire 2 minutes.",
+   "Remettre les gnocchis, enrober et servir avec le parmesan."
+  ]
+ },
+ {
+  "id": "pizzas-naan-legumes",
+  "nom": "Pizzas sur pain naan",
+  "minutes": 20,
+  "portions": 4,
+  "proteine": "vegetarien",
+  "ingredients": [
+   {
+    "nom": "Pains naan",
+    "quantite": 4,
+    "unite": "",
+    "cles": [
+     "naan"
+    ]
+   },
+   {
+    "nom": "Mozzarella",
+    "quantite": 250,
+    "unite": "g",
+    "cles": [
+     "mozzarella"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Poivrons",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "poivron"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Champignons",
+    "quantite": 150,
+    "unite": "g",
+    "cles": [
+     "champignon"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Sauce tomate",
+    "quantite": 250,
+    "unite": "ml",
+    "cles": [
+     "sauce tomate",
+     "sauce pour pâtes"
+    ]
+   },
+   {
+    "nom": "Origan",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Chauffer le four à 220 °C (425 °F).",
+   "Étaler la sauce tomate sur les pains naan.",
+   "Garnir de poivron en lanières, de champignons tranchés, de mozzarella râpée et d'origan.",
+   "Cuire 10 minutes sur une plaque, jusqu'à ce que le fromage soit doré."
+  ]
+ },
+ {
+  "id": "bols-grecs-pois-chiches",
+  "nom": "Bols grecs aux pois chiches",
+  "minutes": 15,
+  "portions": 4,
+  "proteine": "vegetarien",
+  "ingredients": [
+   {
+    "nom": "Pois chiches en conserve",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "pois chiche"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Feta",
+    "quantite": 200,
+    "unite": "g",
+    "cles": [
+     "feta"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Concombre",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "concombre"
+    ]
+   },
+   {
+    "nom": "Tomates",
+    "quantite": 3,
+    "unite": "",
+    "cles": [
+     "tomate"
+    ]
+   },
+   {
+    "nom": "Couscous",
+    "quantite": 250,
+    "unite": "g",
+    "cles": [
+     "couscous"
+    ]
+   },
+   {
+    "nom": "Pitas",
+    "quantite": 4,
+    "unite": "",
+    "cles": [
+     "pita"
+    ]
+   },
+   {
+    "nom": "Huile d'olive",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Vinaigre de vin rouge",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Origan",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Verser 310 ml d'eau bouillante sur le couscous, couvrir et laisser gonfler 5 minutes.",
+   "Couper le concombre et les tomates en dés; rincer les pois chiches.",
+   "Fouetter 45 ml d'huile, 15 ml de vinaigre et l'origan.",
+   "Répartir le couscous dans les bols, garnir des légumes, des pois chiches et de feta émiettée; arroser de vinaigrette et servir avec les pitas."
+  ]
+ },
+ {
+  "id": "macaroni-fromage-brocoli",
+  "nom": "Macaroni au fromage et brocoli",
+  "minutes": 25,
+  "portions": 4,
+  "proteine": "vegetarien",
+  "ingredients": [
+   {
+    "nom": "Macaroni",
+    "quantite": 400,
+    "unite": "g",
+    "cles": [
+     "macaroni"
+    ]
+   },
+   {
+    "nom": "Fromage cheddar",
+    "quantite": 300,
+    "unite": "g",
+    "cles": [
+     "cheddar"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Brocoli",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "brocoli"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Lait",
+    "quantite": 500,
+    "unite": "ml",
+    "cles": [
+     "lait 2",
+     "lait 3 25"
+    ]
+   },
+   {
+    "nom": "Beurre",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Farine",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Moutarde de Dijon",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Cuire les macaroni; ajouter le brocoli en petits bouquets 3 minutes avant la fin.",
+   "Fondre 45 ml de beurre, ajouter 45 ml de farine, puis le lait en fouettant jusqu'à épaississement.",
+   "Hors du feu, incorporer le fromage râpé et 5 ml de moutarde.",
+   "Mélanger la sauce aux pâtes et au brocoli égouttés."
+  ]
+ },
+ {
+  "id": "tacos-patates-douces",
+  "nom": "Tacos de patates douces et haricots noirs",
+  "minutes": 30,
+  "portions": 4,
+  "proteine": "vegetarien",
+  "ingredients": [
+   {
+    "nom": "Patates douces",
+    "quantite": 600,
+    "unite": "g",
+    "cles": [
+     "patate douce"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Haricots noirs en conserve",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "haricot noir"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Tortillas",
+    "quantite": 8,
+    "unite": "",
+    "cles": [
+     "tortilla"
+    ]
+   },
+   {
+    "nom": "Feta",
+    "quantite": 100,
+    "unite": "g",
+    "cles": [
+     "feta"
+    ]
+   },
+   {
+    "nom": "Crème sure",
+    "quantite": 125,
+    "unite": "ml",
+    "cles": [
+     "crème sure"
+    ]
+   },
+   {
+    "nom": "Poudre de chili",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Cumin",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Huile d'olive",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Chauffer le four à 220 °C (425 °F).",
+   "Enrober les patates douces en petits dés d'huile, de chili et de cumin; rôtir 20 minutes sur une plaque.",
+   "Ajouter les haricots rincés sur la plaque pour les 5 dernières minutes.",
+   "Garnir les tortillas chaudes, puis ajouter la feta émiettée et la crème sure."
+  ]
+ },
+ {
+  "id": "omelette-jambon-fromage",
+  "nom": "Omelette jambon-fromage et pommes de terre",
+  "minutes": 25,
+  "portions": 4,
+  "proteine": "oeufs",
+  "ingredients": [
+   {
+    "nom": "Œufs",
+    "quantite": 8,
+    "unite": "",
+    "cles": [
+     "oeuf"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Jambon cuit",
+    "quantite": 150,
+    "unite": "g",
+    "cles": [
+     "jambon"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Fromage cheddar",
+    "quantite": 120,
+    "unite": "g",
+    "cles": [
+     "cheddar"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Pommes de terre",
+    "quantite": 500,
+    "unite": "g",
+    "cles": [
+     "pomme de terre"
+    ]
+   },
+   {
+    "nom": "Beurre",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Faire dorer les pommes de terre en petits dés 15 minutes à la poêle dans le beurre; réserver au chaud.",
+   "Battre les œufs, saler et poivrer.",
+   "Cuire en deux omelettes : verser la moitié des œufs, garnir de jambon en dés et de fromage râpé, puis plier.",
+   "Servir avec les pommes de terre."
+  ]
+ },
+ {
+  "id": "frittata-legumes",
+  "nom": "Frittata aux légumes",
+  "minutes": 25,
+  "portions": 4,
+  "proteine": "oeufs",
+  "ingredients": [
+   {
+    "nom": "Œufs",
+    "quantite": 8,
+    "unite": "",
+    "cles": [
+     "oeuf"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Courgettes",
+    "quantite": 2,
+    "unite": "",
+    "cles": [
+     "courgette",
+     "zucchini"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Poivrons",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "poivron"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Feta",
+    "quantite": 100,
+    "unite": "g",
+    "cles": [
+     "feta"
+    ]
+   },
+   {
+    "nom": "Laitue",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "laitue"
+    ]
+   },
+   {
+    "nom": "Huile d'olive",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Chauffer le gril du four.",
+   "Faire sauter les courgettes et le poivron en dés 5 minutes dans une poêle allant au four.",
+   "Verser les œufs battus, parsemer de feta et cuire 5 minutes à feu moyen sans remuer.",
+   "Terminer 3 minutes sous le gril et servir avec la laitue en salade."
+  ]
+ },
+ {
+  "id": "boulettes-dinde-sauce-tomate",
+  "nom": "Boulettes de dinde, sauce tomate",
+  "minutes": 30,
+  "portions": 4,
+  "proteine": "dinde",
+  "ingredients": [
+   {
+    "nom": "Dinde hachée",
+    "quantite": 500,
+    "unite": "g",
+    "cles": [
+     "dinde hachée"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Sauce tomate",
+    "quantite": 600,
+    "unite": "ml",
+    "cles": [
+     "sauce tomate",
+     "sauce pour pâtes"
+    ]
+   },
+   {
+    "nom": "Spaghetti",
+    "quantite": 350,
+    "unite": "g",
+    "cles": [
+     "spaghetti"
+    ]
+   },
+   {
+    "nom": "Parmesan râpé",
+    "quantite": 50,
+    "unite": "g",
+    "cles": [
+     "parmesan"
+    ]
+   },
+   {
+    "nom": "Œufs",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "oeuf"
+    ]
+   },
+   {
+    "nom": "Chapelure",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Origan",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Ail",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Huile d'olive",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Cuire les spaghetti.",
+   "Mélanger la dinde, l'œuf, 80 ml de chapelure, l'ail et l'origan; façonner 16 boulettes.",
+   "Dorer les boulettes 6 minutes dans l'huile.",
+   "Ajouter la sauce tomate, couvrir et mijoter 10 minutes.",
+   "Servir sur les pâtes avec le parmesan."
+  ]
+ },
+ {
+  "id": "burgers-dinde",
+  "nom": "Burgers de dinde et patates douces",
+  "minutes": 30,
+  "portions": 4,
+  "proteine": "dinde",
+  "ingredients": [
+   {
+    "nom": "Dinde hachée",
+    "quantite": 500,
+    "unite": "g",
+    "cles": [
+     "dinde hachée"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Patates douces",
+    "quantite": 500,
+    "unite": "g",
+    "cles": [
+     "patate douce"
+    ],
+    "principal": true
+   },
+   {
+    "nom": "Pains à hamburger",
+    "quantite": 4,
+    "unite": "",
+    "cles": [
+     "pain hamburger",
+     "pain a hamburger"
+    ]
+   },
+   {
+    "nom": "Laitue",
+    "quantite": 1,
+    "unite": "",
+    "cles": [
+     "laitue"
+    ]
+   },
+   {
+    "nom": "Tomates",
+    "quantite": 2,
+    "unite": "",
+    "cles": [
+     "tomate"
+    ]
+   },
+   {
+    "nom": "Mayonnaise",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Paprika",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Huile d'olive",
+    "unite": "",
+    "base": true
+   },
+   {
+    "nom": "Sel et poivre",
+    "unite": "",
+    "base": true
+   }
+  ],
+  "etapes": [
+   "Chauffer le four à 220 °C (425 °F). Rôtir les patates douces en bâtonnets huilés 20 minutes.",
+   "Assaisonner la dinde de paprika, de sel et de poivre; façonner 4 galettes.",
+   "Cuire les galettes 5 minutes par côté, jusqu'à ce qu'elles soient bien cuites au centre.",
+   "Garnir les pains de mayonnaise, de laitue et de tomate."
+  ]
+ }
+]
