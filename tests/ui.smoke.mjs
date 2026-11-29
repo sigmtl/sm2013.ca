@@ -31,9 +31,12 @@ async function ouvrir({ avant, schema = 'light' } = {}) {
 const noms = (page) => page.locator('[data-jour] .repas-nom').allTextContents();
 
 try {
-  // 1. Premier affichage, sans spéciaux
+  // 1. Premier affichage, sans spéciaux (fichier vide, comme avant la première récupération)
   {
-    const { page, contexte, erreurs } = await ouvrir();
+    const vide = JSON.stringify({ semaine: null, genere: null, articles: [] });
+    const { page, contexte, erreurs } = await ouvrir({
+      avant: (p) => p.route('**/data/specials.json', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: vide })),
+    });
     assert.equal(await page.locator('[data-jour]').count(), 7, '7 repas');
     assert.ok(await page.locator('#bandeau').isVisible(), 'bandeau visible sans spéciaux');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, 'pas de défilement horizontal');

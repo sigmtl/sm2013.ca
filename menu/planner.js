@@ -32,6 +32,12 @@ export function normaliser(texte) {
     .join(' ');
 }
 
+/** Les circulaires donnent parfois « NOM FRANÇAIS | ENGLISH NAME » : on garde le français. */
+export function nomFrancais(nom) {
+  const complet = String(nom ?? '').trim();
+  return complet.split(' | ')[0].trim() || complet;
+}
+
 const mots = (texte) => normaliser(texte).split(' ').filter(Boolean);
 
 // Mots qui signalent un produit transformé ou sans rapport (croustilles au
@@ -42,6 +48,7 @@ const MOTS_TROMPEURS = new Set([
   'chats', 'chat', 'chiens', 'chien', 'nourriture', 'gâteries',
   'chocolat', 'pâques', 'bonbons', 'collation',
   'soupe', 'bouillon', 'sauce', 'nouilles', 'pizza', 'sandwich',
+  'frites', 'galettes', 'bouchées', 'rondelles',
   'houmous', 'hummus', 'trempette', 'vinaigrette', 'tartinade',
 ].map(normaliser));
 

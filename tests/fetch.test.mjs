@@ -46,7 +46,7 @@ test('versArticles', () => {
 test('versArticles: enseignes apparentées reconnues, prix au kilo', () => {
   const articles = versArticles([
     { merchant_name: 'IGA Extra', name: 'Bœuf haché', current_price: 11, post_price_text: '/kg', valid_to: '2026-12-02' },
-    { merchant_name: 'Maxi & Cie', name: 'Porc haché', current_price: 3, post_price_text: 'lb', valid_to: '2026-12-02' },
+    { merchant_name: 'Maxi & Cie', name: 'PORC HACHÉ | GROUND PORK', current_price: 3, post_price_text: 'lb', valid_to: '2026-12-02' },
     { merchant_name: 'Walmart Canada', name: 'Œufs', current_price: 3.5, valid_to: null },
   ], DETAILLANTS);
   assert.deepEqual(articles.map((a) => [a.detaillant, a.unite, a.valideJusqua]),
@@ -71,4 +71,9 @@ test('tropDechecs', () => {
   assert.equal(tropDechecs(11, 45), false);
   assert.equal(tropDechecs(12, 45), true);
   assert.equal(tropDechecs(0, 0), true);
+});
+
+test('versArticles: nom bilingue réduit au français', () => {
+  const [a] = versArticles([{ merchant_name: 'Maxi', name: 'COURONNE DE BROCOLI | BROCCOLI CROWNS', current_price: 2.49, valid_to: '2026-12-02' }], DETAILLANTS);
+  assert.equal(a.nom, 'COURONNE DE BROCOLI');
 });

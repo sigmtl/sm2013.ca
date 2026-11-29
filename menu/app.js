@@ -1,6 +1,6 @@
 // Interface du menu de la semaine : état, affichage et réglages.
 import {
-  JOURS, DETAILLANTS, pointage, proposerMenu, remplacer, listeAchats, articlesValides,
+  JOURS, DETAILLANTS, nomFrancais, pointage, proposerMenu, remplacer, listeAchats, articlesValides,
   formaterQuantite, dateLocale, ajouterJours, jeudiDe,
 } from './planner.js';
 
@@ -419,7 +419,7 @@ function assainirSpeciaux(brut) {
     articles: brut.articles.filter((a) => a && typeof a.nom === 'string' && DETAILLANTS.includes(a.detaillant))
       .map((a) => ({
         detaillant: a.detaillant,
-        nom: a.nom,
+        nom: nomFrancais(a.nom),
         prix: typeof a.prix === 'number' && Number.isFinite(a.prix) ? a.prix : null,
         unite: texte(a.unite) ?? '',
         texte: texte(a.texte) ?? '',
