@@ -17,14 +17,14 @@ const serveur = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '
 await new Promise((r) => setTimeout(r, 800));
 const navigateur = await chromium.launch();
 
-async function ouvrir({ avant, schema = 'light' } = {}) {
+async function ouvrir({ avant, schema = 'light', adresse = URL_PAGE } = {}) {
   const contexte = await navigateur.newContext({ viewport: { width: 390, height: 844 }, colorScheme: schema });
   const page = await contexte.newPage();
   const erreurs = [];
   page.on('pageerror', (e) => erreurs.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('404')) erreurs.push(m.text()); });
   if (avant) await avant(page, contexte);
-  await page.goto(URL_PAGE);
+  await page.goto(adresse);
   await page.waitForSelector('[data-jour]');
   return { page, contexte, erreurs };
 }
@@ -248,6 +248,132 @@ try {
     assert.equal(await page.locator('.cout').count(), 0, 'pas de coût sans prix courants');
     assert.equal(await page.locator('#total').innerText(), '');
     assert.deepEqual(erreurs, []);
+    await contexte.close();
+  }
+
+  // 9. Synchronisation entre deux appareils, avec une fausse base Firebase en mémoire
+  {
+    const base = { valeur: null };
+    const brancherBase = async (page, contexte) => {
+      await contexte.route('**/menu/sync.json', (route) => route.fulfill({ json: { url: 'https://fausse-base.test' } }));
+      await contexte.route('https://fausse-base.test/**', (route) => {
+        const requete = route.request();
+        // Autre origine que la page : il faut les en-têtes CORS, comme Firebase les envoie.
+        const cors = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, PUT', 'access-control-allow-headers': 'content-type, cache-control' };
+        if (requete.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+        assert.match(requete.url(), /^https:\/\/fausse-base\.test\/foyers\/[a-z2-9]{24}\.json$/);
+        if (requete.method() === 'PUT') {
+          base.valeur = JSON.parse(requete.postData());
+          return route.fulfill({ headers: cors, contentType: 'application/json', body: JSON.stringify(base.valeur) });
+        }
+        if ((requete.headers().accept ?? '').includes('text/event-stream')) {
+          // Le flux se referme aussitôt : le navigateur se reconnecte et reçoit la valeur du moment.
+          return route.fulfill({ status: 200, headers: cors, contentType: 'text/event-stream', body: `retry: 300\nevent: put\ndata: ${JSON.stringify({ path: '/', data: base.valeur })}\n\n` });
+        }
+        // Comme Firebase : un foyer vide répond « null ».
+        return route.fulfill({ headers: cors, contentType: 'application/json', body: JSON.stringify(base.valeur) });
+      });
+    };
+    const etatDistant = () => (base.valeur ? JSON.parse(base.valeur.etat) : null);
+    const jusqua = async (condition, quoi) => {
+      for (let i = 0; i < 100; i += 1) {
+        if (await condition()) return;
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      assert.fail(`délai dépassé : ${quoi}`);
+    };
+
+    // Appareil A crée le foyer
+    const A = await ouvrir({ avant: brancherBase });
+    await A.page.click('#ouvrir-reglages');
+    assert.ok(await A.page.locator('#section-sync').isVisible(), 'section de synchronisation visible quand la base est configurée');
+    await A.page.click('#sync-creer');
+    await A.page.waitForSelector('#sync-en-foyer:not([hidden])');
+    const codeAffiche = await A.page.locator('#sync-code').innerText();
+    assert.match(codeAffiche, /^([a-z2-9]{4}-){5}[a-z2-9]{4}$/);
+    await jusqua(() => base.valeur !== null, 'premier envoi de A');
+    await A.page.locator('#liste-evites input[data-aliment="riz"]').check();
+    await A.page.click('#fermer-reglages');
+    await A.page.click('#portions-plus');
+    await A.page.click('#portions-plus');
+    await A.page.locator('[data-jour="4"] button.verrou').click();
+    await jusqua(() => etatDistant()?.portions === 6 && etatDistant()?.verrous[4] === true, 'changements de A envoyés');
+    const menuA = await noms(A.page);
+
+    // Appareil B rejoint avec le code : il reçoit tout
+    const B = await ouvrir({ avant: brancherBase });
+    assert.notDeepEqual(await noms(B.page), menuA, 'B part d\'un menu différent (riz non évité, rien de gardé)');
+    await B.page.click('#ouvrir-reglages');
+    await B.page.fill('#sync-form [name=code]', 'pas un code');
+    await B.page.click('#sync-form button[type=submit]');
+    assert.match(await B.page.locator('#sync-message').innerText(), /pas valide/);
+    await B.page.fill('#sync-form [name=code]', codeAffiche.toUpperCase());
+    await B.page.click('#sync-form button[type=submit]');
+    await B.page.waitForSelector('#sync-en-foyer:not([hidden])');
+    assert.ok(await B.page.locator('#liste-evites input[data-aliment="riz"]').isChecked(), 'B reçoit les aliments à éviter');
+    await B.page.click('#fermer-reglages');
+    assert.equal(await B.page.locator('#portions-valeur').innerText(), '6', 'B reçoit les portions');
+    assert.deepEqual(await noms(B.page), menuA, 'B reçoit le menu');
+    assert.equal(await B.page.locator('[data-jour="4"] button.verrou').getAttribute('aria-pressed'), 'true');
+
+    // B change un repas et coche un achat : A le voit sans recharger
+    await B.page.locator('[data-jour="0"] button.changer').click();
+    await B.page.locator('.ligne input[type=checkbox]').first().check();
+    const menuB = await noms(B.page);
+    assert.notEqual(menuB[0], menuA[0]);
+    await jusqua(async () => (await noms(A.page))[0] === menuB[0], 'A reçoit le changement de B');
+    assert.deepEqual(await noms(A.page), menuB);
+    await jusqua(() => A.page.locator('.ligne input[type=checkbox]').first().isChecked(), 'A reçoit la case cochée');
+
+    // Rien ne tourne en boucle : la base ne reçoit plus d'écriture une fois stable
+    const stable = JSON.stringify(base.valeur);
+    await new Promise((r) => setTimeout(r, 1500));
+    assert.equal(JSON.stringify(base.valeur), stable, 'aucun envoi sans changement');
+
+    // Rechargement de A : toujours membre, même état
+    await A.page.reload();
+    await A.page.waitForSelector('[data-jour]');
+    assert.deepEqual(await noms(A.page), menuB);
+    assert.equal(JSON.stringify(base.valeur), stable, 'recharger n\'écrase rien');
+
+    // Appareil C arrive par le lien d'invitation
+    const C = await ouvrir({
+      avant: async (page, contexte) => { await brancherBase(page, contexte); page.on('dialog', (d) => d.accept()); },
+      adresse: `${URL_PAGE}#foyer=${codeAffiche.replaceAll('-', '')}`,
+    });
+    await jusqua(async () => (await C.page.locator('#portions-valeur').innerText()) === '6', 'C rejoint par le lien');
+    assert.deepEqual(await noms(C.page), menuB);
+    assert.ok(!C.page.url().includes('foyer='), 'le code est retiré de la barre d\'adresse');
+
+    // Quitter le foyer : les changements ne partent plus
+    await A.page.click('#ouvrir-reglages');
+    await A.page.click('#sync-quitter');
+    assert.ok(await A.page.locator('#sync-hors-foyer').isVisible());
+    await A.page.click('#fermer-reglages');
+    await A.page.click('#portions-moins');
+    await new Promise((r) => setTimeout(r, 1500));
+    assert.equal(etatDistant().portions, 6, 'A ne modifie plus le foyer après l\'avoir quitté');
+
+    for (const appareil of [A, B, C]) {
+      assert.deepEqual(appareil.erreurs, []);
+      await appareil.contexte.close();
+    }
+  }
+
+  // 10. Base injoignable : l'app démarre quand même et le dit
+  {
+    const { page, contexte, erreurs } = await ouvrir({
+      avant: async (p, c) => {
+        await c.route('**/menu/sync.json', (route) => route.fulfill({ json: { url: 'https://fausse-base.test' } }));
+        await c.route('https://fausse-base.test/**', (route) => route.abort());
+        await p.addInitScript(() => localStorage.setItem('menu-semaine-foyer', JSON.stringify({ code: 'abcdefghjkmnpqrstuvwxyz2', appareil: 'abcdefghjkmn', maj: 5 })));
+      },
+    });
+    assert.equal(await page.locator('[data-jour]').count(), 7, '7 repas même si la base est injoignable');
+    await page.click('#portions-plus');
+    await page.click('#ouvrir-reglages');
+    await page.waitForFunction(() => document.getElementById('sync-etat').textContent.startsWith('Hors ligne'));
+    assert.deepEqual(erreurs.filter((e) => !/fausse-base|ERR_FAILED|Failed to load resource/.test(e)), []);
     await contexte.close();
   }
 
