@@ -16,4 +16,5 @@ test('index.html et app.js référencent des fichiers numérotés', () => {
   assert.match(page, /href="styles\.css\?v=[0-9a-f]{8}"/);
   assert.match(page, /src="app\.js\?v=[0-9a-f]{8}"/);
   assert.match(app, /from '\.\/planner\.js\?v=[0-9a-f]{8}'/);
+  assert.match(app, /from '\.\/sync\.js\?v=[0-9a-f]{8}'/);
 });

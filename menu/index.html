@@ -6,8 +6,8 @@
     <meta name="robots" content="noindex">
     <meta name="color-scheme" content="light dark">
     <title>Menu de la semaine</title>
-    <link rel="stylesheet" href="styles.css?v=e0a19ae0">
-    <script type="module" src="app.js?v=17230160"></script>
+    <link rel="stylesheet" href="styles.css?v=fd816cf7">
+    <script type="module" src="app.js?v=319c3ba5"></script>
 </head>
 <body>
 
@@ -92,6 +92,31 @@
         <button type="submit">Ajouter</button>
     </form>
     <ul id="liste-manuels" class="manuels"></ul>
+
+    <section id="section-sync" hidden>
+        <h3>Synchronisation entre appareils</h3>
+        <div id="sync-hors-foyer">
+            <p class="aide">Pour avoir les mêmes réglages et le même menu sur tous vos appareils, créez un code de foyer ici, puis saisissez-le sur les autres.</p>
+            <button type="button" id="sync-creer">Créer un code de foyer</button>
+            <form id="sync-form" class="manuel">
+                <label>Code d'un autre appareil
+                    <input name="code" type="text" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="abcd-efgh-…">
+                </label>
+                <p class="aide">Rejoindre remplace les réglages et le menu de cet appareil par ceux du foyer.</p>
+                <button type="submit">Rejoindre</button>
+            </form>
+        </div>
+        <div id="sync-en-foyer" hidden>
+            <p class="aide">Code de ce foyer, à saisir sur vos autres appareils :</p>
+            <p><code id="sync-code" class="code-foyer"></code></p>
+            <div class="actions">
+                <button type="button" id="sync-copier">Copier le lien</button>
+                <button type="button" id="sync-quitter">Quitter le foyer</button>
+            </div>
+            <p id="sync-etat" class="aide" role="status"></p>
+        </div>
+        <p id="sync-message" class="aide erreur-texte" role="alert"></p>
+    </section>
 </dialog>
 
 </body>

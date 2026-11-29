@@ -264,6 +264,18 @@ dialog::backdrop { background: rgb(0 0 0 / 0.5); }
     color: var(--texte);
 }
 .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#sync-form { margin-top: 14px; }
+.code-foyer {
+    display: inline-block;
+    padding: 8px 12px;
+    border: 1px dashed var(--trait);
+    border-radius: 8px;
+    font: 600 1rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+#sync-etat, #sync-message { margin-top: 10px; }
+#sync-message:empty { display: none; }
 
 @media print {
     :root {

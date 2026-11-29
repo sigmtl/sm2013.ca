@@ -2,7 +2,7 @@
 // navigateur ne mélange jamais une nouvelle page avec d'anciens fichiers en
 // mémoire. À lancer après toute modification de menu/ : npm run versions
 //
-// planner.js  ← référencé par app.js
+// planner.js, sync.js ← référencés par app.js
 // app.js, styles.css ← référencés par index.html
 
 import { createHash } from 'node:crypto';
@@ -22,7 +22,8 @@ function numeroter(texte, fichier, version) {
 
 /** Contenu attendu de app.js et index.html, avec les versions à jour. */
 export function fichiersNumerotes() {
-  const app = numeroter(lire('app.js'), 'planner.js', empreinte(lire('planner.js')));
+  let app = numeroter(lire('app.js'), 'planner.js', empreinte(lire('planner.js')));
+  app = numeroter(app, 'sync.js', empreinte(lire('sync.js')));
   let page = numeroter(lire('index.html'), 'app.js', empreinte(app));
   page = numeroter(page, 'styles.css', empreinte(lire('styles.css')));
   return { 'app.js': app, 'index.html': page };

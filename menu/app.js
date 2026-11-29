@@ -3,8 +3,10 @@ import {
   JOURS, DETAILLANTS, nomFrancais, pointage, proposerMenu, remplacer, listeAchats, articlesValides,
   formaterQuantite, dateLocale, ajouterJours, jeudiDe, coutParPortion, filtrerRecettes, alimentsDe,
 } from './planner.js?v=f7aba16c';
+import { genererCode, nettoyerCode, formaterCode, adresseBase, creerSync } from './sync.js?v=fb0bb7ca';
 
 const CLE_STOCKAGE = 'menu-semaine-v1';
+const CLE_FOYER = 'menu-semaine-foyer';
 const PORTIONS_DEFAUT = 4;
 const PORTIONS_MIN = 1;
 const PORTIONS_MAX = 12;
@@ -93,11 +95,19 @@ function lireEtat() {
 }
 
 function sauver() {
+  const texteEtat = JSON.stringify(etat);
+  const change = texteEtat !== dernierTexte;
+  dernierTexte = texteEtat;
   try {
-    localStorage.setItem(CLE_STOCKAGE, JSON.stringify(etat));
+    localStorage.setItem(CLE_STOCKAGE, texteEtat);
   } catch {
     // Stockage indisponible (navigation privée, quota) : l'app reste utilisable sans mémoire.
   }
+  if (!change) return;
+  // Un vrai changement : on l'horodate et on l'envoie aux autres appareils du foyer.
+  foyer.maj = Date.now();
+  sauverFoyer();
+  sync?.envoyer(texteEtat, foyer.maj);
 }
 
 let etat = etatParDefaut();
@@ -105,6 +115,13 @@ let recettes = [];
 let speciaux = { semaine: null, genere: null, articles: [] };
 let prixCourants = null; // prix courants estimés; null si le fichier n'a pas pu être chargé
 let ouvert = null; // index du repas dont le détail est déplié
+let dernierTexte = null; // dernier état enregistré, pour repérer les vrais changements
+
+// Synchronisation entre appareils (voir sync.js)
+let baseSync = null; // adresse de la base Firebase; null si non configurée
+let foyer = { code: null, appareil: '', maj: 0 }; // maj : horodatage du dernier changement de l'état
+let sync = null;
+let statutSync = '';
 
 // ---------- Données dérivées ----------
 
@@ -143,8 +160,9 @@ function synchroniser() {
       precedents: anciens, semaine, source,
     };
     proposer(() => false);
-  } else if (etat.source !== source) {
-    // De nouveaux spéciaux sont arrivés : on repropose tout sauf les repas verrouillés.
+  } else if (source && (!etat.source || source > etat.source)) {
+    // Des spéciaux plus récents sont arrivés : on repropose tout sauf les repas verrouillés.
+    // (Jamais vers l'arrière : un appareil dont le fichier est en retard ne défait pas le menu des autres.)
     etat.source = source;
     etat.exclus = Array.from({ length: NB_JOURS }, () => []);
     proposer((i) => etat.verrous[i]);
@@ -287,6 +305,8 @@ function afficherReglages() {
   $('evites-etat').textContent = etat.evites.length === 0
     ? ''
     : `${restantes} recette${restantes > 1 ? 's' : ''} sur ${recettes.length} encore proposée${restantes > 1 ? 's' : ''}.`;
+
+  afficherSync($('sync-message').textContent);
 
   $('liste-manuels').replaceChildren(...etat.manuels.map((a, i) => h('li', {},
     h('span', {}, `${a.detaillant} : ${a.nom} — ${prixLisible(a)}`),
@@ -445,6 +465,149 @@ async function copier() {
   setTimeout(() => { bouton.textContent = 'Copier'; }, 2000);
 }
 
+// ---------- Synchronisation ----------
+
+const TEXTES_SYNC = {
+  synchronise: 'Synchronisé.',
+  envoi: 'Envoi en cours…',
+  'hors-ligne': 'Hors ligne : les changements seront envoyés au retour de la connexion.',
+  erreur: 'La base de données refuse l\'accès. Vérifiez la configuration Firebase.',
+};
+
+function lireFoyer() {
+  let brut = null;
+  try {
+    brut = JSON.parse(localStorage.getItem(CLE_FOYER));
+  } catch {
+    // Stockage indisponible ou contenu illisible : on repart d'un appareil neuf.
+  }
+  return {
+    code: nettoyerCode(brut?.code),
+    appareil: typeof brut?.appareil === 'string' && /^[a-z0-9]{12}$/.test(brut.appareil) ? brut.appareil : genererCode().slice(0, 12),
+    maj: Number.isFinite(brut?.maj) && brut.maj > 0 ? brut.maj : 0,
+  };
+}
+
+function sauverFoyer() {
+  try {
+    localStorage.setItem(CLE_FOYER, JSON.stringify(foyer));
+  } catch {
+    // Voir sauver().
+  }
+}
+
+/** Remplace l'état local par celui reçu du foyer. Retourne false s'il est illisible. */
+function adopter(valeur) {
+  let brut;
+  try {
+    brut = JSON.parse(valeur.etat);
+  } catch {
+    return false;
+  }
+  etat = assainir(brut);
+  dernierTexte = JSON.stringify(etat);
+  foyer.maj = valeur.maj;
+  sauverFoyer();
+  return true;
+}
+
+/** Un autre appareil a changé quelque chose. */
+function recevoir(valeur) {
+  if (valeur.maj <= foyer.maj || !adopter(valeur)) return;
+  if (ouvert !== null && !etat.menu[ouvert]) ouvert = null;
+  synchroniser();
+  valider(); // n'envoie rien, sauf si synchroniser() a dû ajuster l'état (nouvelle semaine)
+}
+
+function brancher() {
+  sync = creerSync({
+    base: baseSync, code: foyer.code, appareil: foyer.appareil, surReception: recevoir,
+    surStatut: (statut) => { statutSync = statut; afficherSync(); },
+  });
+}
+
+/** Rejoint un foyer (ou le crée s'il est vide). Retourne false si la base est injoignable. */
+async function rejoindre(code) {
+  sync?.arreter();
+  foyer.code = code;
+  brancher();
+  const distant = await sync.lire();
+  if (distant === undefined) {
+    sync.arreter();
+    sync = null;
+    foyer.code = null;
+    return false;
+  }
+  if (distant && adopter(distant)) {
+    ouvert = null;
+    synchroniser();
+  } else {
+    dernierTexte = null; // foyer vide : on y dépose l'état de cet appareil
+  }
+  sauverFoyer();
+  valider();
+  sync.ecouter();
+  return true;
+}
+
+function quitter() {
+  sync?.arreter();
+  sync = null;
+  foyer.code = null;
+  statutSync = '';
+  sauverFoyer();
+  afficherSync();
+}
+
+function afficherSync(message = '') {
+  $('section-sync').hidden = !baseSync;
+  if (!baseSync) return;
+  const membre = Boolean(foyer.code);
+  $('sync-hors-foyer').hidden = membre;
+  $('sync-en-foyer').hidden = !membre;
+  $('sync-code').textContent = membre ? formaterCode(foyer.code) : '';
+  $('sync-etat').textContent = membre ? (TEXTES_SYNC[statutSync] ?? '') : '';
+  $('sync-message').textContent = message;
+}
+
+async function tenterDeRejoindre(code) {
+  afficherSync('Connexion…');
+  const reussi = await rejoindre(code);
+  afficherSync(reussi ? '' : 'Connexion impossible. Vérifiez votre accès Internet, puis réessayez.');
+}
+
+function soumettreCode(evenement) {
+  evenement.preventDefault();
+  const champ = evenement.currentTarget.elements.code;
+  const code = nettoyerCode(champ.value);
+  if (!code) {
+    afficherSync('Ce code n\'est pas valide : il compte 24 lettres et chiffres.');
+    champ.focus();
+    return;
+  }
+  champ.value = '';
+  tenterDeRejoindre(code);
+}
+
+async function copierLien() {
+  const bouton = $('sync-copier');
+  const lien = `${location.origin}${location.pathname}#foyer=${foyer.code}`;
+  try {
+    await navigator.clipboard.writeText(lien);
+    bouton.textContent = 'Lien copié';
+  } catch {
+    bouton.textContent = 'Copie impossible';
+  }
+  setTimeout(() => { bouton.textContent = 'Copier le lien'; }, 2000);
+}
+
+/** Code de foyer reçu par un lien (…/menu/#foyer=code); le lien est nettoyé de la barre d'adresse. */
+function codeDuLien() {
+  const code = nettoyerCode(new URLSearchParams(location.hash.slice(1)).get('foyer') ?? '');
+  if (location.hash.includes('foyer=')) history.replaceState(null, '', location.pathname + location.search);
+  return code;
+}
+
 // ---------- Démarrage ----------
 
 async function chargerJson(chemin) {
@@ -493,9 +656,40 @@ async function demarrer() {
     // Fichier absent ou illisible : on continue sans rabais.
   }
 
+  try {
+    baseSync = adresseBase((await chargerJson('sync.json')).url);
+  } catch {
+    // Synchronisation non configurée ou fichier absent : l'app fonctionne sur cet appareil seulement.
+  }
+
   etat = lireEtat();
+  dernierTexte = JSON.stringify(etat);
+  foyer = lireFoyer();
+  const invitation = codeDuLien();
+
+  // Membre d'un foyer : on prend l'état le plus récent avant de proposer quoi que ce soit.
+  let aEnvoyer = false;
+  if (baseSync && foyer.code) {
+    brancher();
+    const distant = await sync.lire();
+    if (distant && distant.maj > foyer.maj) adopter(distant);
+    else aEnvoyer = distant === null || (distant && distant.maj < foyer.maj);
+  }
+
   synchroniser();
+  if (aEnvoyer) dernierTexte = null; // force l'envoi de l'état local, plus récent que celui du foyer
   valider();
+  sync?.ecouter();
+  window.addEventListener('online', () => sync?.reessayer());
+
+  $('sync-creer').addEventListener('click', () => tenterDeRejoindre(genererCode()));
+  $('sync-form').addEventListener('submit', soumettreCode);
+  $('sync-copier').addEventListener('click', copierLien);
+  $('sync-quitter').addEventListener('click', quitter);
+  if (baseSync && invitation && invitation !== foyer.code
+    && window.confirm('Rejoindre le foyer partagé? Les réglages et le menu de cet appareil seront remplacés par ceux du foyer.')) {
+    tenterDeRejoindre(invitation);
+  }
 
   $('reproposer').addEventListener('click', reproposer);
   $('portions-moins').addEventListener('click', () => changerPortions(-1));
