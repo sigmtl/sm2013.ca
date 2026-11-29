@@ -4,7 +4,7 @@ Les réglages et le menu de la semaine peuvent être partagés entre plusieurs
 appareils grâce à un « code de foyer ». Les données sont déposées dans une
 base Firebase Realtime Database (offre gratuite de Google).
 
-Tant que `menu/sync.json` ne contient pas d'adresse, la synchronisation est
+Si `menu/sync.json` ne contient pas d'adresse, la synchronisation est
 désactivée et la section n'apparaît pas dans les réglages.
 
 ## Mise en place (une seule fois)
