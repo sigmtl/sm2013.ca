@@ -61,8 +61,8 @@ qui ne tente pas, partir à l'épicerie avec une liste séparée par magasin.
 3. **Recettes générées par IA.** Écartée : serveur et clé payante.
 
 Choix : **1, avec la saisie manuelle de 2 comme filet de sécurité.** La
-personne a choisi l'option A (circulaires automatiques); le filet de sécurité
-manuel est mon ajout.
+personne a choisi l'option A (circulaires automatiques) avec le filet de
+sécurité manuel.
 
 ## Conception
 
