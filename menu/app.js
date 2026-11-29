@@ -211,6 +211,11 @@ function afficherMenu() {
             cout !== null && h('span', { class: 'cout' }, `environ ${argent.format(cout)} $/portion`),
             rabais > 0 && h('span', { class: 'rabais' }, `${rabais} rabais`))),
         h('div', { class: 'repas-actions sans-impression' },
+          h('button', {
+            type: 'button', class: 'recette', 'aria-expanded': String(deplie), 'data-focus': `recette-${i}`,
+            'aria-label': `${deplie ? 'Masquer' : 'Voir'} la recette de ${JOURS[i]}`,
+            onclick: () => { ouvert = deplie ? null : i; garderFocus(afficherMenu); },
+          }, deplie ? 'Masquer la recette' : 'Voir la recette'),
           h('button', { type: 'button', class: 'changer', 'data-focus': `changer-${i}`, 'aria-label': `Changer le repas de ${JOURS[i]}`, onclick: () => changer(i) }, 'Changer'),
           h('button', {
             type: 'button', class: 'verrou', 'aria-pressed': String(etat.verrous[i]), 'data-focus': `verrou-${i}`,

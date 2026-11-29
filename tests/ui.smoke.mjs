@@ -90,6 +90,19 @@ try {
     await page.locator('.ligne input[type=checkbox]').first().check();
     await page.locator('[data-jour="1"] .repas-nom').click();
     assert.ok(await page.locator('[data-jour="1"] .details').isVisible(), 'détails dépliés');
+    await page.locator('[data-jour="1"] .repas-nom').click();
+
+    // Bouton « Voir la recette » : ingrédients et étapes de préparation
+    const voir = page.locator('[data-jour="3"] button.recette');
+    assert.equal((await voir.innerText()).trim(), 'Voir la recette');
+    await voir.click();
+    const details = page.locator('[data-jour="3"] .details');
+    assert.ok(await details.isVisible(), 'recette dépliée par le bouton');
+    assert.match(await details.innerText(), /Préparation/);
+    assert.ok((await details.locator('ol li').count()) >= 3, 'étapes de préparation affichées');
+    assert.equal((await page.locator('[data-jour="3"] button.recette').innerText()).trim(), 'Masquer la recette');
+    assert.equal(await page.evaluate(() => document.activeElement?.dataset.focus), 'recette-3', 'le focus reste sur le bouton');
+    assert.equal(await page.locator('.details').count(), 1, 'une seule recette ouverte à la fois');
 
     // Rechargement : même état
     const avantRechargement = await noms(page);
