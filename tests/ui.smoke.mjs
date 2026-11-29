@@ -38,6 +38,9 @@ try {
       avant: (p) => p.route('**/data/specials.json', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: vide })),
     });
     assert.equal(await page.locator('[data-jour]').count(), 7, '7 repas');
+    assert.equal(await page.locator('[data-jour] .cout').count(), 7, 'coût estimé sur chaque repas');
+    assert.match(await page.locator('[data-jour="0"] .cout').innerText(), /^environ \d+,\d{2} \$\/portion$/);
+    assert.match(await page.locator('#total').innerText(), /environ \d+ \$ pour 4 portions/);
     assert.ok(await page.locator('#bandeau').isVisible(), 'bandeau visible sans spéciaux');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, 'pas de défilement horizontal');
 
@@ -182,6 +185,55 @@ try {
     assert.equal(await page.locator('section.magasin img').count(), 0, 'les noms d\'articles ne sont pas interprétés comme du HTML');
     assert.ok((await page.locator('.rabais').count()) > 0, 'pastilles de rabais');
     if (captures) await page.screenshot({ path: `${captures}/speciaux.png`, fullPage: true });
+    assert.deepEqual(erreurs, []);
+    await contexte.close();
+  }
+
+  // 7. Aliments à éviter
+  {
+    const { readFileSync } = await import('node:fs');
+    const banque = JSON.parse(readFileSync(new URL('../menu/recipes.json', import.meta.url), 'utf8'));
+    const contient = (nomRecette, ingredient) => banque.find((r) => r.nom === nomRecette).ingredients.some((i) => i.nom === ingredient);
+    const { page, contexte, erreurs } = await ouvrir();
+    const avant = await noms(page);
+    await page.click('#ouvrir-reglages');
+    await page.locator('#liste-evites input[data-aliment="riz"]').check();
+    await page.locator('#liste-evites input[data-aliment="poitrine de poulet"]').check();
+    assert.match(await page.locator('#evites-etat').innerText(), /^\d+ recettes sur 44 encore proposées\.$/);
+    await page.click('#fermer-reglages');
+    const apres = await noms(page);
+    assert.equal(new Set(apres).size, 7);
+    for (const nom of apres) {
+      assert.ok(!contient(nom, 'Riz') && !contient(nom, 'Poitrines de poulet'), `${nom} contient un aliment évité`);
+    }
+    avant.forEach((nom, i) => {
+      if (!contient(nom, 'Riz') && !contient(nom, 'Poitrines de poulet')) assert.equal(apres[i], nom, 'les repas permis restent en place');
+    });
+    for (let i = 0; i < 12; i += 1) await page.locator('[data-jour="0"] button.changer').click();
+    await page.click('#reproposer');
+    for (const nom of await noms(page)) assert.ok(!contient(nom, 'Riz') && !contient(nom, 'Poitrines de poulet'), `${nom} après changements`);
+    await page.reload();
+    await page.waitForSelector('[data-jour]');
+    await page.click('#ouvrir-reglages');
+    assert.ok(await page.locator('#liste-evites input[data-aliment="riz"]').isChecked(), 'choix conservé');
+    assert.deepEqual(erreurs, []);
+    await contexte.close();
+  }
+
+  // 8. Presque tout est évité : moins de 7 recettes possibles, et prix.json absent
+  {
+    const { page, contexte, erreurs } = await ouvrir({
+      avant: async (p) => {
+        await p.route('**/prix.json', (route) => route.fulfill({ status: 404, body: 'absent' }));
+        await p.addInitScript(() => localStorage.setItem('menu-semaine-v1', JSON.stringify({
+          evites: ['riz', 'spaghetti', 'penne', 'macaroni', 'tortilla', 'pomme de terre', 'oeuf', 'patate douce', 'couscous', 'pain naan', 'gnocchi', 'nouille aux oeuf', 'tortellini au fromage'],
+        })));
+      },
+    });
+    assert.equal(await page.locator('[data-jour]').count(), 7, '7 lignes même avec peu de recettes');
+    assert.ok((await noms(page)).includes('—'), 'jours sans recette affichés comme vides');
+    assert.equal(await page.locator('.cout').count(), 0, 'pas de coût sans prix courants');
+    assert.equal(await page.locator('#total').innerText(), '');
     assert.deepEqual(erreurs, []);
     await contexte.close();
   }

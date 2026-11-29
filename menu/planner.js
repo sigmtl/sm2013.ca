@@ -298,3 +298,63 @@ export function jeudiDe(date = new Date()) {
   const numero = new Date(`${jour}T00:00:00Z`).getUTCDay(); // 0 = dimanche, 4 = jeudi
   return ajouterJours(jour, -((numero - 4 + 7) % 7));
 }
+
+// ---------- Aliments à éviter ----------
+
+/** Ingrédients hors garde-manger de la banque : ce qu'on peut choisir d'éviter. */
+export function alimentsDe(recettes) {
+  const vus = new Map();
+  for (const recette of recettes) {
+    for (const ing of recette.ingredients) {
+      const cle = normaliser(ing.nom);
+      if (!ing.base && cle && !vus.has(cle)) vus.set(cle, ing.nom);
+    }
+  }
+  return [...vus]
+    .map(([cle, nom]) => ({ cle, nom }))
+    .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+}
+
+/** Recettes qui ne contiennent aucun des aliments à éviter (noms normalisés). */
+export function filtrerRecettes(recettes, evites) {
+  const interdits = new Set(evites);
+  if (interdits.size === 0) return recettes;
+  return recettes.filter((r) => !r.ingredients.some((ing) => interdits.has(normaliser(ing.nom))));
+}
+
+// ---------- Coût estimé ----------
+
+/** Coût forfaitaire d'un article de garde-manger (huile, épices…) par recette. */
+const COUT_BASE = 0.2;
+
+const tables = new WeakMap();
+function tableNormalisee(prixCourants) {
+  if (!tables.has(prixCourants)) {
+    tables.set(prixCourants, new Map(Object.entries(prixCourants).map(([nom, p]) => [normaliser(nom), p])));
+  }
+  return tables.get(prixCourants);
+}
+
+/**
+ * Coût estimé d'une portion. Les prix courants sont en $/kg (ingrédients en g),
+ * $/L (ml) ou $ l'unité; un rabais n'est pris en compte que s'il est exprimé
+ * dans la même base que l'ingrédient et qu'il est moins cher.
+ * @returns {number|null} null si un prix manque.
+ */
+export function coutParPortion(recette, prixCourants, articles, detaillantsActifs) {
+  if (!prixCourants || typeof prixCourants !== 'object' || !(recette.portions > 0)) return null;
+  const table = tableNormalisee(prixCourants);
+  let total = 0;
+  for (const ing of recette.ingredients) {
+    if (ing.base) { total += COUT_BASE; continue; }
+    let prix = table.get(normaliser(ing.nom));
+    if (typeof prix !== 'number' || !Number.isFinite(prix) || prix <= 0) return null;
+    const base = ing.unite === 'g' ? 'poids' : ing.unite === '' ? 'unite' : null;
+    for (const offre of trouverOffres(ing, articles, detaillantsActifs)) {
+      const comparable = prixComparable(offre);
+      if (comparable && comparable.type === base && comparable.valeur < prix) prix = comparable.valeur;
+    }
+    total += (ing.unite === '' ? ing.quantite : ing.quantite / 1000) * prix;
+  }
+  return total / recette.portions;
+}
