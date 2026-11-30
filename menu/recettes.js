@@ -85,7 +85,84 @@ export function assainirPerso(brut) {
     .slice(0, MAX_RECETTES);
   const masquees = [...new Set((Array.isArray(brut?.masquees) ? brut.masquees : [])
     .filter((id) => typeof id === 'string' && id.length <= 80))].slice(0, 1000);
-  return { recettes, masquees };
+  return { recettes, masquees, avis: assainirAvis(brut?.avis) };
+}
+
+// ---------- Notes et commentaires ----------
+
+const NOTE_MAX = 5;
+/** Note à partir de laquelle une recette notée reste proposée au menu. */
+export const NOTE_MIN_PROPOSEE = 4;
+const MAX_COMMENTAIRES = 30;
+const ID_RECETTE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+function assainirUnAvis(brut) {
+  const note = Number.isInteger(brut?.note) && brut.note >= 1 && brut.note <= NOTE_MAX ? brut.note : 0;
+  const commentaires = (Array.isArray(brut?.commentaires) ? brut.commentaires : [])
+    .map((c) => ({ texte: court(c?.texte, 500), date: /^\d{4}-\d{2}-\d{2}$/.test(c?.date ?? '') ? c.date : '' }))
+    .filter((c) => c.texte)
+    .slice(0, MAX_COMMENTAIRES);
+  return note === 0 && commentaires.length === 0 ? null : { note, commentaires };
+}
+
+/** Avis par identifiant de recette : { note: 0 à 5 (0 = pas de note), commentaires: [{ texte, date }] }. */
+function assainirAvis(brut) {
+  const avis = {};
+  if (!brut || typeof brut !== 'object' || Array.isArray(brut)) return avis;
+  for (const [id, valeur] of Object.entries(brut).slice(0, 1000)) {
+    const propre = ID_RECETTE.test(id) && id.length <= 80 ? assainirUnAvis(valeur) : null;
+    if (propre) avis[id] = propre;
+  }
+  return avis;
+}
+
+/** Copie des données personnelles avec l'avis d'une recette remplacé (ou retiré s'il est vide). */
+function avecAvis(perso, id, avis) {
+  const { [id]: _ancien, ...autres } = perso.avis;
+  const propre = assainirUnAvis(avis);
+  return { ...perso, avis: propre && ID_RECETTE.test(id) ? { ...autres, [id]: propre } : autres };
+}
+
+const avisDe = (perso, id) => perso.avis[id] ?? { note: 0, commentaires: [] };
+
+/** Vrai si la recette a reçu une note trop basse pour être encore proposée (une recette sans note ne l'est jamais). */
+export function estEcartee(perso, id) {
+  const note = perso.avis[id]?.note ?? 0;
+  return note > 0 && note < NOTE_MIN_PROPOSEE;
+}
+
+/** Note une recette de 1 à 5. Redonner la même note la retire. */
+export function noter(perso, id, note) {
+  if (!Number.isInteger(note) || note < 1 || note > NOTE_MAX) return perso;
+  const actuel = avisDe(perso, id);
+  return avecAvis(perso, id, { ...actuel, note: actuel.note === note ? 0 : note });
+}
+
+/** Ajoute un commentaire daté (AAAA-MM-JJ) à une recette. */
+export function commenter(perso, id, texte, date) {
+  if (!court(texte, 500)) return perso;
+  const actuel = avisDe(perso, id);
+  return avecAvis(perso, id, { ...actuel, commentaires: [...actuel.commentaires, { texte, date }] });
+}
+
+export function retirerCommentaire(perso, id, index) {
+  const actuel = avisDe(perso, id);
+  return avecAvis(perso, id, { ...actuel, commentaires: actuel.commentaires.filter((_, i) => i !== index) });
+}
+
+/** Réunit deux ensembles d'avis : la note du premier l'emporte, les commentaires s'additionnent. */
+export function reunirAvis(premiers, seconds) {
+  const reunis = {};
+  for (const id of new Set([...Object.keys(premiers), ...Object.keys(seconds)])) {
+    const a = premiers[id] ?? { note: 0, commentaires: [] };
+    const b = seconds[id] ?? { note: 0, commentaires: [] };
+    const vus = new Set(a.commentaires.map((c) => `${c.date}|${c.texte}`));
+    reunis[id] = {
+      note: a.note || b.note,
+      commentaires: [...a.commentaires, ...b.commentaires.filter((c) => !vus.has(`${c.date}|${c.texte}`))],
+    };
+  }
+  return assainirAvis(reunis);
 }
 
 /**

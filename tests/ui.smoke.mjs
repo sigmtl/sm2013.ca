@@ -541,6 +541,134 @@ https://www.tiktok.com/@chef/video/123456`);
     await contexte.close();
   }
 
+  // 13. Notes et commentaires
+  {
+    const { page, contexte, erreurs } = await ouvrir();
+    const nomJeudi = (await noms(page))[0];
+    await page.locator('[data-jour="0"] button.recette').click();
+    const avis = page.locator('[data-jour="0"] .avis');
+    assert.match(await avis.innerText(), /Pas encore notée/);
+    assert.equal(await page.locator('[data-jour="0"] .note').count(), 0);
+
+    // Noter 4 sur 5 depuis le menu
+    await avis.locator('.etoile').nth(3).click();
+    assert.deepEqual(await page.locator('[data-jour="0"] .avis .etoile').evaluateAll((b) => b.map((e) => e.getAttribute('aria-pressed'))), ['true', 'true', 'true', 'true', 'false']);
+    assert.match(await page.locator('[data-jour="0"] .avis').innerText(), /4 sur 5/);
+    assert.equal((await page.locator('[data-jour="0"] .repas-meta .note').innerText()).trim(), '★ 4');
+    assert.equal(await page.evaluate(() => document.activeElement?.dataset.focus), 'note-menu-4', 'le focus reste sur l\'étoile');
+    assert.ok(await page.locator('[data-jour="0"] .details').isVisible(), 'la recette reste ouverte');
+
+    // Commenter : le texte n'est jamais interprété comme du HTML
+    await page.locator('[data-jour="0"] .avis button.ajouter-commentaire').click();
+    assert.equal(await page.locator('[data-jour="0"] .commentaires li').count(), 0, 'commentaire vide ignoré');
+    await page.locator('[data-jour="0"] .avis textarea').fill('Très bon <b>doubler</b> la sauce <img src=x onerror=alert(1)>');
+    await page.locator('[data-jour="0"] .avis button.ajouter-commentaire').click();
+    await page.locator('[data-jour="0"] .avis textarea').fill('Les enfants en redemandent');
+    await page.locator('[data-jour="0"] .avis button.ajouter-commentaire').click();
+    const commentaires = page.locator('[data-jour="0"] .commentaires li');
+    assert.equal(await commentaires.count(), 2);
+    assert.match(await commentaires.first().innerText(), /Très bon <b>doubler<\/b> la sauce <img src=x onerror=alert\(1\)>[\s\S]*\d{4}/);
+    assert.equal(await page.locator('.avis img, .avis b').count(), 0);
+    assert.equal(await page.locator('[data-jour="0"] .avis textarea').inputValue(), '', 'champ vidé après l\'ajout');
+
+    // Conservé après rechargement, et visible dans le livre
+    await page.reload();
+    await page.waitForSelector('[data-jour]');
+    assert.equal((await noms(page))[0], nomJeudi);
+    assert.equal((await page.locator('[data-jour="0"] .repas-meta .note').innerText()).trim(), '★ 4');
+    await page.click('#ouvrir-livre');
+    const ligne = page.locator('#liste-recettes li', { hasText: nomJeudi }).first();
+    assert.match(await ligne.innerText(), /★ 4/);
+    assert.equal(await page.locator('#liste-recettes .note').count(), 1, 'une seule recette notée');
+
+    // Dans l'éditeur : mêmes avis; on change la note, on retire un commentaire, on enlève la note
+    await ligne.locator('button').click();
+    const avisLivre = page.locator('#editeur-avis');
+    assert.equal(await avisLivre.locator('.commentaires li').count(), 2);
+    await avisLivre.locator('.etoile').nth(1).click();
+    assert.match(await avisLivre.innerText(), /2 sur 5/);
+    assert.equal(await page.evaluate(() => document.activeElement?.dataset.focus), 'note-livre-2');
+    await avisLivre.locator('.commentaires li').first().getByRole('button').click();
+    assert.equal(await avisLivre.locator('.commentaires li').count(), 1);
+    assert.match(await avisLivre.innerText(), /Les enfants en redemandent/);
+    await avisLivre.locator('.etoile').nth(1).click();
+    assert.match(await avisLivre.innerText(), /Pas encore notée/, 'recliquer sur la note la retire');
+    // Enregistrer la recette sans la changer garde les avis et ne la marque pas « modifiée »
+    await page.click('#editeur button[type=submit]');
+    assert.equal(await page.locator('.etiquette').count(), 0);
+    assert.equal(await page.locator('#liste-recettes .note').count(), 0);
+
+    // Nouvelle recette : pas de bloc d'avis tant qu'elle n'existe pas
+    await page.click('#nouvelle-recette');
+    assert.equal(await page.locator('#editeur-avis .avis').count(), 0);
+    await page.click('#annuler-recette');
+    await page.click('#fermer-livre');
+
+    await page.locator('[data-jour="0"] button.recette').click();
+    assert.equal(await page.locator('[data-jour="0"] .commentaires li').count(), 1, 'le menu reflète les changements faits dans le livre');
+    assert.equal(await page.locator('[data-jour="0"] .repas-meta .note').count(), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, 'pas de défilement horizontal');
+    assert.deepEqual(erreurs, []);
+    await contexte.close();
+  }
+
+  // 14. Une note de 3 étoiles ou moins écarte la recette des prochaines propositions
+  {
+    const { page, contexte, erreurs } = await ouvrir();
+    const depart = await noms(page);
+    const noterJour = async (jour, etoiles) => {
+      if (!(await page.locator(`[data-jour="${jour}"] .details`).count())) await page.locator(`[data-jour="${jour}"] button.recette`).click();
+      await page.locator(`[data-jour="${jour}"] .avis .etoile`).nth(etoiles - 1).click();
+    };
+
+    // Jeudi : 3 étoiles. Vendredi : 4 étoiles. Samedi : 1 étoile, mais gardé.
+    await noterJour(0, 3);
+    assert.match(await page.locator('[data-jour="0"] .avis').innerText(), /Moins de 4 étoiles : cette recette ne sera plus proposée/);
+    await noterJour(1, 4);
+    assert.doesNotMatch(await page.locator('[data-jour="1"] .avis').innerText(), /ne sera plus proposée/);
+    await noterJour(2, 1);
+    await page.locator('[data-jour="2"] button.verrou').click();
+    assert.deepEqual(await noms(page), depart, 'noter ne change pas le menu de la semaine en cours');
+
+    // Reproposer : le 3 étoiles disparaît, le repas gardé reste même à 1 étoile
+    await page.click('#reproposer');
+    let menu = await noms(page);
+    assert.ok(!menu.includes(depart[0]), 'la recette à 3 étoiles n\'est plus proposée');
+    assert.equal(menu[2], depart[2], 'un repas gardé reste, même mal noté');
+    assert.equal(new Set(menu).size, 7);
+
+    // Elle ne revient jamais, ni avec « Changer » ni en reproposant; celle à 4 étoiles peut revenir
+    const vus = new Set();
+    for (let i = 0; i < 90; i += 1) {
+      await page.locator('[data-jour="4"] button.changer').click();
+      vus.add((await noms(page))[4]);
+    }
+    assert.ok(vus.size > 60, `« Changer » parcourt la banque (${vus.size} recettes vues)`);
+    assert.ok(!vus.has(depart[0]), 'jamais reproposée par « Changer »');
+    for (let i = 0; i < 6; i += 1) {
+      await page.click('#reproposer');
+      menu = await noms(page);
+      assert.ok(!menu.includes(depart[0]), 'jamais reproposée');
+    }
+    assert.ok(vus.has(depart[1]) || menu.includes(depart[1]), 'la recette à 4 étoiles reste proposable');
+
+    // Le livre l'indique
+    await page.click('#ouvrir-livre');
+    const ligne = page.locator('#liste-recettes li', { hasText: depart[0] }).first();
+    assert.match(await ligne.innerText(), /★ 3[\s\S]*Non proposée/);
+    await ligne.locator('button').click();
+    assert.match(await page.locator('#editeur-avis').innerText(), /ne sera plus proposée/);
+    // Remonter la note à 5 la rend de nouveau proposable
+    await page.locator('#editeur-avis .etoile').nth(4).click();
+    assert.doesNotMatch(await page.locator('#editeur-avis').innerText(), /ne sera plus proposée/);
+    await page.click('#annuler-recette');
+    assert.doesNotMatch(await page.locator('#liste-recettes li', { hasText: depart[0] }).first().innerText(), /Non proposée/);
+    await page.click('#fermer-livre');
+
+    assert.deepEqual(erreurs, []);
+    await contexte.close();
+  }
+
   console.log('Interface : toutes les vérifications passent.');
 } finally {
   await navigateur.close();
