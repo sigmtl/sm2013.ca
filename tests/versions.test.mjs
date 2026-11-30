@@ -17,4 +17,7 @@ test('index.html et app.js référencent des fichiers numérotés', () => {
   assert.match(page, /src="app\.js\?v=[0-9a-f]{8}"/);
   assert.match(app, /from '\.\/planner\.js\?v=[0-9a-f]{8}'/);
   assert.match(app, /from '\.\/sync\.js\?v=[0-9a-f]{8}'/);
+  assert.match(app, /from '\.\/recettes\.js\?v=[0-9a-f]{8}'/);
+  const recettes = readFileSync(new URL('../menu/recettes.js', import.meta.url), 'utf8');
+  assert.match(recettes, /from '\.\/planner\.js\?v=[0-9a-f]{8}'/);
 });

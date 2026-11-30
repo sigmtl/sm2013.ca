@@ -264,6 +264,56 @@ dialog::backdrop { background: rgb(0 0 0 / 0.5); }
     color: var(--texte);
 }
 .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.trois { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 10px; }
+.manuel textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--trait);
+    border-radius: 8px;
+    background: var(--fond);
+    color: var(--texte);
+    font: inherit;
+    line-height: 1.4;
+    resize: vertical;
+}
+.manuel .case { display: flex; align-items: center; gap: 10px; min-height: 40px; color: var(--texte); font-size: 1rem; }
+.manuel .case input { width: 20px; min-height: 0; height: 20px; padding: 0; accent-color: var(--accent); }
+.manuel .actions { flex-wrap: wrap; }
+
+/* Livre de recettes */
+.entete .actions { flex-wrap: wrap; justify-content: flex-end; }
+#livre { width: min(100vw - 24px, 640px); height: calc(100dvh - 24px); }
+.recherche {
+    width: 100%;
+    min-height: 42px;
+    margin-top: 12px;
+    padding: 6px 12px;
+    border: 1px solid var(--trait);
+    border-radius: 8px;
+    background: var(--fond);
+    color: var(--texte);
+}
+#compte-recettes { margin: 8px 0 4px; }
+.recettes { list-style: none; margin: 0; padding: 0; }
+.recettes button {
+    display: block;
+    width: 100%;
+    min-height: 0;
+    padding: 10px 0;
+    border: 0;
+    border-bottom: 1px solid var(--trait);
+    border-radius: 0;
+    background: none;
+    text-align: left;
+}
+.recette-nom { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.recette-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; color: var(--doux); font-size: 0.88rem; }
+.etiquette { padding: 0 8px; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); font-size: 0.8rem; font-weight: 600; }
+.etiquette.masquee { border-color: var(--doux); color: var(--doux); }
+.import { padding: 10px 12px; border: 1px dashed var(--trait); border-radius: 8px; }
+.import summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.import > * + * { margin-top: 10px; }
+#import-message:empty, #editeur-erreur:empty { display: none; }
 #sync-form { margin-top: 14px; }
 .code-foyer {
     display: inline-block;
