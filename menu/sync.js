@@ -5,13 +5,18 @@
 // c'est avoir accès. On passe par l'interface REST de Firebase (fetch et
 // EventSource), sans bibliothèque.
 //
-// Valeur stockée : { etat: <texte JSON>, maj: <horodatage ms>, par: <appareil> }
-// (l'état reste en texte : Firebase supprime les tableaux vides et les null).
+// Valeur stockée :
+//   { etat: <texte JSON>, maj: <horodatage ms>, par: <appareil>,
+//     recettes: <texte JSON>, majRecettes: <horodatage ms> }
+// L'état (réglages, menu) et les recettes personnelles ont chacun leur horodatage
+// et sont envoyés séparément (PATCH) : cocher un achat ne renvoie pas les recettes.
+// Tout reste en texte : Firebase supprime les tableaux vides et les null.
 
 /** Caractères du code : sans i, l, o, 0 et 1, faciles à confondre. */
 export const ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
 export const LONGUEUR_CODE = 24;
 const TAILLE_MAX = 20000;
+const TAILLE_MAX_RECETTES = 500000;
 
 export function genererCode(octets = crypto.getRandomValues(new Uint8Array(LONGUEUR_CODE))) {
   return Array.from(octets, (o) => ALPHABET[o % ALPHABET.length]).join('');
@@ -41,26 +46,28 @@ export function adresseBase(url) {
   }
 }
 
-function valide(valeur) {
-  return Boolean(valeur) && typeof valeur === 'object'
-    && typeof valeur.etat === 'string' && valeur.etat.length < TAILLE_MAX
-    && typeof valeur.maj === 'number' && Number.isFinite(valeur.maj)
-    && typeof valeur.par === 'string';
-}
+const horodatage = (v) => typeof v === 'number' && Number.isFinite(v);
+const objet = (v) => Boolean(v) && typeof v === 'object';
+const aUnEtat = (v) => objet(v) && typeof v.etat === 'string' && v.etat.length < TAILLE_MAX && horodatage(v.maj);
+const aDesRecettes = (v) => objet(v) && typeof v.recettes === 'string' && v.recettes.length < TAILLE_MAX_RECETTES && horodatage(v.majRecettes);
+const valide = (v) => aUnEtat(v) && typeof v.par === 'string';
 
 /**
  * Client de synchronisation pour un foyer.
- * @param {{base:string, code:string, appareil:string, surReception:Function, surStatut?:Function,
- *   delai?:number, fetch?:Function, EventSource?:Function}} options
+ * @param {{base:string, code:string, appareil:string, surReception:Function, surRecettes?:Function,
+ *   surRecettesAbsentes?:Function, surStatut?:Function, delai?:number, fetch?:Function, EventSource?:Function}} options
+ * surReception reçoit { etat, maj } et surRecettes { recettes, majRecettes } quand un autre appareil
+ * les a changés. surRecettesAbsentes signale que le foyer n'a (plus) aucune recette enregistrée.
  * surStatut reçoit 'synchronise', 'envoi', 'hors-ligne' ou 'erreur'.
  */
 export function creerSync({
-  base, code, appareil, surReception, surStatut = () => {}, delai = 800,
+  base, code, appareil, surReception, surRecettes = () => {}, surRecettesAbsentes = () => {},
+  surStatut = () => {}, delai = 800,
   fetch: requete = globalThis.fetch.bind(globalThis),
   EventSource: Flux = globalThis.EventSource,
 }) {
   const adresse = `${base}/foyers/${code}.json`;
-  let enAttente = null; // dernier état à envoyer
+  let enAttente = null; // champs à envoyer : état, recettes, ou les deux
   let minuterie = null;
   let flux = null;
   let arrete = false;
@@ -84,7 +91,7 @@ export function creerSync({
     surStatut('envoi');
     try {
       const reponse = await requete(adresse, {
-        method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(envoi),
+        method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(envoi),
       });
       if (!reponse.ok) throw new Error(String(reponse.status));
       if (enAttente === envoi) enAttente = null;
@@ -107,8 +114,17 @@ export function creerSync({
     if (minuterie === null) planifier();
   }
 
-  function recevoir(valeur) {
-    if (!arrete && valide(valeur) && valeur.par !== appareil) surReception(valeur);
+  /** `complet` : la valeur est tout le foyer (et non seulement les champs qui viennent de changer). */
+  function recevoir(valeur, complet) {
+    if (arrete || !objet(valeur) || valeur.par === appareil) return;
+    if (aUnEtat(valeur)) surReception({ etat: valeur.etat, maj: valeur.maj });
+    if (aDesRecettes(valeur)) surRecettes({ recettes: valeur.recettes, majRecettes: valeur.majRecettes });
+    else if (complet && aUnEtat(valeur)) surRecettesAbsentes();
+  }
+
+  function mettreEnAttente(champs) {
+    enAttente = { ...enAttente, ...champs, par: appareil };
+    planifier();
   }
 
   return {
@@ -116,8 +132,12 @@ export function creerSync({
 
     /** Envoie l'état (texte JSON) après un court délai; les envois rapprochés sont regroupés. */
     envoyer(etat, maj) {
-      enAttente = { etat, maj, par: appareil };
-      planifier();
+      mettreEnAttente({ etat, maj });
+    },
+
+    /** Envoie les recettes personnelles (texte JSON), de la même façon. */
+    envoyerRecettes(recettes, majRecettes) {
+      mettreEnAttente({ recettes, majRecettes });
     },
 
     /** Reprend un envoi resté en attente (retour du réseau). */
@@ -128,7 +148,8 @@ export function creerSync({
       if (arrete || flux || !Flux) return;
       flux = new Flux(adresse);
       flux.addEventListener('open', reprendre);
-      flux.addEventListener('put', async (evenement) => {
+      // « put » à la racine : tout le foyer. « patch » à la racine : seulement les champs changés.
+      const ecouterType = (type) => flux.addEventListener(type, async (evenement) => {
         let message;
         try {
           message = JSON.parse(evenement.data);
@@ -136,8 +157,11 @@ export function creerSync({
           return;
         }
         if (!message) return;
-        recevoir(message.path === '/' ? message.data : await lire());
+        if (message.path !== '/') recevoir(await lire(), true);
+        else recevoir(message.data, type === 'put');
       });
+      ecouterType('put');
+      ecouterType('patch');
       for (const refus of ['cancel', 'auth_revoked']) {
         flux.addEventListener(refus, () => { if (!arrete) surStatut('erreur'); });
       }

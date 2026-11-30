@@ -212,7 +212,7 @@ try {
     await page.click('#ouvrir-reglages');
     await page.locator('#liste-evites input[data-aliment="riz"]').check();
     await page.locator('#liste-evites input[data-aliment="poitrine de poulet"]').check();
-    assert.match(await page.locator('#evites-etat').innerText(), /^\d+ recettes sur 44 encore proposées\.$/);
+    assert.match(await page.locator('#evites-etat').innerText(), /^\d+ recettes sur 85 encore proposées\.$/);
     await page.click('#fermer-reglages');
     const apres = await noms(page);
     assert.equal(new Set(apres).size, 7);
@@ -235,12 +235,18 @@ try {
 
   // 8. Presque tout est évité : moins de 7 recettes possibles, et prix.json absent
   {
+    // On évite tous les aliments sauf ceux des trois premières recettes : il en reste moins de 7.
+    const { readFileSync } = await import('node:fs');
+    const { alimentsDe, filtrerRecettes, normaliser } = await import('../menu/planner.js');
+    const banque = JSON.parse(readFileSync(new URL('../menu/recipes.json', import.meta.url), 'utf8'));
+    const gardes = new Set(banque.slice(0, 3).flatMap((r) => r.ingredients.map((i) => normaliser(i.nom))));
+    const evites = alimentsDe(banque).map((a) => a.cle).filter((cle) => !gardes.has(cle));
+    const restantes = filtrerRecettes(banque, evites).length;
+    assert.ok(restantes >= 3 && restantes < 7, `${restantes} recettes restantes pour ce scénario`);
     const { page, contexte, erreurs } = await ouvrir({
       avant: async (p) => {
         await p.route('**/prix.json', (route) => route.fulfill({ status: 404, body: 'absent' }));
-        await p.addInitScript(() => localStorage.setItem('menu-semaine-v1', JSON.stringify({
-          evites: ['riz', 'spaghetti', 'penne', 'macaroni', 'tortilla', 'pomme de terre', 'oeuf', 'patate douce', 'couscous', 'pain naan', 'gnocchi', 'nouille aux oeuf', 'tortellini au fromage'],
-        })));
+        await p.addInitScript((liste) => localStorage.setItem('menu-semaine-v1', JSON.stringify({ evites: liste })), evites);
       },
     });
     assert.equal(await page.locator('[data-jour]').count(), 7, '7 lignes même avec peu de recettes');
@@ -259,11 +265,11 @@ try {
       await contexte.route('https://fausse-base.test/**', (route) => {
         const requete = route.request();
         // Autre origine que la page : il faut les en-têtes CORS, comme Firebase les envoie.
-        const cors = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, PUT', 'access-control-allow-headers': 'content-type, cache-control' };
+        const cors = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, PUT, PATCH', 'access-control-allow-headers': 'content-type, cache-control' };
         if (requete.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
         assert.match(requete.url(), /^https:\/\/fausse-base\.test\/foyers\/[a-z2-9]{24}\.json$/);
-        if (requete.method() === 'PUT') {
-          base.valeur = JSON.parse(requete.postData());
+        if (requete.method() === 'PATCH') {
+          base.valeur = { ...base.valeur, ...JSON.parse(requete.postData()) };
           return route.fulfill({ headers: cors, contentType: 'application/json', body: JSON.stringify(base.valeur) });
         }
         if ((requete.headers().accept ?? '').includes('text/event-stream')) {
@@ -325,6 +331,19 @@ try {
     assert.deepEqual(await noms(A.page), menuB);
     await jusqua(() => A.page.locator('.ligne input[type=checkbox]').first().isChecked(), 'A reçoit la case cochée');
 
+    // B ajoute une recette : A la reçoit dans son livre, sans recharger
+    await B.page.click('#ouvrir-livre');
+    await B.page.click('#nouvelle-recette');
+    await B.page.fill('#editeur [name=nom]', 'Recette partagée du foyer');
+    await B.page.fill('#editeur [name=ingredients]', '* 500 g agneau haché\n2 pitas\nSel et poivre');
+    await B.page.click('#editeur button[type=submit]');
+    await B.page.click('#fermer-livre');
+    await jusqua(() => typeof base.valeur.recettes === 'string' && base.valeur.recettes.includes('Recette partagée du foyer'), 'recette de B envoyée');
+    assert.ok(base.valeur.etat, 'l\'envoi des recettes ne supprime pas l\'état du foyer');
+    await A.page.click('#ouvrir-livre');
+    await jusqua(async () => (await A.page.locator('#liste-recettes [data-recette="perso-recette-partagee-du-foyer"]').count()) === 1, 'A reçoit la recette de B');
+    await A.page.click('#fermer-livre');
+
     // Rien ne tourne en boucle : la base ne reçoit plus d'écriture une fois stable
     const stable = JSON.stringify(base.valeur);
     await new Promise((r) => setTimeout(r, 1500));
@@ -343,6 +362,9 @@ try {
     });
     await jusqua(async () => (await C.page.locator('#portions-valeur').innerText()) === '6', 'C rejoint par le lien');
     assert.deepEqual(await noms(C.page), menuB);
+    await C.page.click('#ouvrir-livre');
+    assert.equal(await C.page.locator('#liste-recettes [data-recette="perso-recette-partagee-du-foyer"]').count(), 1, 'C reçoit aussi les recettes du foyer');
+    await C.page.click('#fermer-livre');
     assert.ok(!C.page.url().includes('foyer='), 'le code est retiré de la barre d\'adresse');
 
     // Quitter le foyer : les changements ne partent plus
@@ -374,6 +396,148 @@ try {
     await page.click('#ouvrir-reglages');
     await page.waitForFunction(() => document.getElementById('sync-etat').textContent.startsWith('Hors ligne'));
     assert.deepEqual(erreurs.filter((e) => !/fausse-base|ERR_FAILED|Failed to load resource/.test(e)), []);
+    await contexte.close();
+  }
+
+  // 11. Livre de recettes : consulter, chercher, modifier, ajouter, importer, masquer, supprimer
+  {
+    const { page, contexte, erreurs } = await ouvrir();
+    page.on('dialog', (d) => d.accept());
+    const lignesLivre = page.locator('#liste-recettes li');
+    const ouvrirLivre = async () => { await page.click('#ouvrir-livre'); await page.waitForSelector('#livre[open]'); };
+
+    await ouvrirLivre();
+    assert.equal(await lignesLivre.count(), 85, 'toutes les recettes sont listées');
+    assert.equal(await page.locator('#compte-recettes').innerText(), '85 recettes');
+    await page.fill('#recherche-recettes', 'saumon');
+    const trouvees = await lignesLivre.count();
+    assert.ok(trouvees >= 4 && trouvees < 20, `recherche « saumon » : ${trouvees}`);
+    assert.match(await page.locator('#compte-recettes').innerText(), /^\d+ recettes sur 85$/);
+    await page.fill('#recherche-recettes', 'zzzz');
+    assert.equal(await lignesLivre.count(), 0);
+    await page.fill('#recherche-recettes', '');
+
+    // Consulter une recette fournie : les champs sont remplis, l'enregistrer telle quelle ne la « modifie » pas
+    await page.click('[data-recette="tacos-boeuf"]');
+    assert.equal(await page.inputValue('#editeur [name=nom]'), 'Tacos au bœuf haché');
+    assert.match(await page.inputValue('#editeur [name=ingredients]'), /^\* 500 g Bœuf haché\n8 Tortillas\n/);
+    assert.ok((await page.inputValue('#editeur [name=etapes]')).split('\n').length >= 3);
+    assert.ok(await page.locator('#import').isHidden(), 'pas d\'import pour une recette existante');
+    await page.click('#editeur button[type=submit]');
+    assert.equal(await page.locator('.etiquette').count(), 0, 'aucune étiquette après un enregistrement sans changement');
+
+    // Modifier, puis rétablir
+    await page.click('[data-recette="tacos-boeuf"]');
+    await page.fill('#editeur [name=nom]', 'Tacos de la maison');
+    await page.fill('#editeur [name=minutes]', '45');
+    await page.click('#editeur button[type=submit]');
+    assert.match(await page.locator('[data-recette="tacos-boeuf"]').innerText(), /Tacos de la maison[\s\S]*45 min[\s\S]*Modifiée/);
+    await page.click('[data-recette="tacos-boeuf"]');
+    assert.ok(await page.locator('#retablir-recette').isVisible());
+    assert.ok(await page.locator('#supprimer-recette').isHidden(), 'on ne supprime pas une recette fournie');
+    await page.click('#retablir-recette');
+    assert.match(await page.locator('[data-recette="tacos-boeuf"]').innerText(), /Tacos au bœuf haché/);
+    assert.equal(await page.locator('.etiquette').count(), 0);
+
+    // Nouvelle recette : erreurs de saisie
+    await page.click('#nouvelle-recette');
+    await page.click('#editeur button[type=submit]');
+    assert.match(await page.locator('#editeur-erreur').innerText(), /un nom et au moins un ingrédient/);
+    await page.fill('#editeur [name=nom]', 'Essai');
+    await page.fill('#editeur [name=ingredients]', '2 Œufs');
+    await page.fill('#editeur [name=source]', 'pas un lien');
+    await page.click('#editeur button[type=submit]');
+    assert.match(await page.locator('#editeur-erreur').innerText(), /https/);
+    await page.click('#annuler-recette');
+    assert.equal(await lignesLivre.count(), 85, 'annuler n\'ajoute rien');
+
+    // Nouvelle recette importée d'un texte collé
+    await page.click('#nouvelle-recette');
+    await page.click('#import summary');
+    await page.fill('#import-texte', '#miam 😋');
+    await page.click('#import-analyser');
+    assert.match(await page.locator('#import-message').innerText(), /Aucune recette reconnue/);
+    await page.fill('#import-texte', `Poulet <b>collant</b> au miel 🍯 #recette
+INGRÉDIENTS
+- 800 g de hauts de cuisse de poulet
+- 2 c. à soupe de miel
+- 300 g de riz
+- <img src=x onerror=alert(1)> sel
+PRÉPARATION
+1. Cuire le riz.
+2. Dorer le poulet 10 minutes.
+3. Ajouter le miel et servir.
+https://www.tiktok.com/@chef/video/123456`);
+    await page.click('#import-analyser');
+    assert.equal(await page.inputValue('#editeur [name=nom]'), 'Poulet <b>collant</b> au miel');
+    assert.equal(await page.inputValue('#editeur [name=ingredients]'), '* 800 g de hauts de cuisse de poulet\n2 c. à soupe de miel\n300 g de riz\n<img src=x onerror=alert(1)> sel');
+    assert.equal(await page.inputValue('#editeur [name=etapes]'), 'Cuire le riz.\nDorer le poulet 10 minutes.\nAjouter le miel et servir.');
+    assert.equal(await page.inputValue('#editeur [name=source]'), 'https://www.tiktok.com/@chef/video/123456');
+    assert.match(await page.locator('#import-message').innerText(), /4 ingrédients et 3 étapes reconnus/);
+    await page.fill('#editeur [name=minutes]', '25');
+    await page.selectOption('#editeur [name=proteine]', 'poulet');
+    await page.click('#editeur button[type=submit]');
+    assert.equal(await lignesLivre.count(), 86);
+    const ajoutee = page.locator('#liste-recettes li', { hasText: 'Poulet <b>collant</b> au miel' });
+    assert.match(await ajoutee.innerText(), /25 min · Poulet[\s\S]*Ajoutée/);
+    assert.equal(await page.locator('#livre img, #livre b').count(), 0, 'le texte importé n\'est jamais interprété comme du HTML');
+    const idAjoutee = await ajoutee.locator('button').getAttribute('data-recette');
+    assert.match(idAjoutee, /^perso-[a-z0-9-]+$/);
+
+    // Elle peut être proposée au menu : on évite presque tout le reste pour la forcer
+    await page.click('#fermer-livre');
+    const { readFileSync } = await import('node:fs');
+    const banque = JSON.parse(readFileSync(new URL('../menu/recipes.json', import.meta.url), 'utf8'));
+    await page.evaluate((ids) => {
+      const perso = JSON.parse(localStorage.getItem('menu-semaine-recettes'));
+      perso.masquees = ids;
+      localStorage.setItem('menu-semaine-recettes', JSON.stringify(perso));
+    }, banque.slice(3).map((r) => r.id));
+    await page.reload();
+    await page.waitForSelector('[data-jour]');
+    const menu = await noms(page);
+    const jour = menu.indexOf('Poulet <b>collant</b> au miel');
+    assert.ok(jour >= 0, 'la recette ajoutée est proposée');
+    assert.equal(menu.filter((n) => n === '—').length, 3, 'les recettes masquées ne sont plus proposées');
+    await page.locator(`[data-jour="${jour}"] button.recette`).click();
+    const details = page.locator(`[data-jour="${jour}"] .details`);
+    assert.match(await details.innerText(), /Hauts de cuisse de poulet — 800 g/);
+    assert.match(await details.innerText(), /Dorer le poulet 10 minutes\./);
+    const lien = details.locator('a');
+    assert.equal(await lien.getAttribute('href'), 'https://www.tiktok.com/@chef/video/123456');
+    assert.equal(await lien.getAttribute('rel'), 'noopener noreferrer');
+    assert.match(await page.locator('#liste').innerText(), /Hauts de cuisse de poulet/, 'ses ingrédients sont dans la liste d\'achats');
+
+    // Masquer depuis l'éditeur, puis supprimer
+    await ouvrirLivre();
+    assert.equal(await lignesLivre.count(), 86, 'les recettes personnelles sont conservées après rechargement');
+    await page.click(`[data-recette="${idAjoutee}"]`);
+    await page.locator('#editeur [name=masquee]').check();
+    await page.click('#editeur button[type=submit]');
+    assert.match(await page.locator(`[data-recette="${idAjoutee}"]`).innerText(), /Non proposée/);
+    await page.click('#fermer-livre');
+    assert.ok(!(await noms(page)).includes('Poulet <b>collant</b> au miel'), 'masquée : retirée du menu');
+    await ouvrirLivre();
+    await page.click(`[data-recette="${idAjoutee}"]`);
+    assert.ok(await page.locator('#supprimer-recette').isVisible());
+    await page.click('#supprimer-recette');
+    assert.equal(await lignesLivre.count(), 85, 'recette supprimée');
+    await page.click('#fermer-livre');
+
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, 'pas de défilement horizontal');
+    assert.deepEqual(erreurs, []);
+    await contexte.close();
+  }
+
+  // 12. Recettes personnelles corrompues : ignorées sans erreur
+  {
+    const { page, contexte, erreurs } = await ouvrir({
+      avant: (p) => p.addInitScript(() => localStorage.setItem('menu-semaine-recettes', '{"recettes":[{"id":"x"},42,{"id":"perso-ok","nom":"Valide","ingredients":[{"nom":"Riz","quantite":100,"unite":"g"}]}],"masquees":"tout"}')),
+    });
+    assert.equal(await page.locator('[data-jour]').count(), 7);
+    await page.click('#ouvrir-livre');
+    assert.equal(await page.locator('#liste-recettes li').count(), 86, 'seule la recette valide est gardée');
+    assert.deepEqual(erreurs, []);
     await contexte.close();
   }
 

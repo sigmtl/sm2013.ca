@@ -1,12 +1,17 @@
 // Interface du menu de la semaine : état, affichage et réglages.
 import {
-  JOURS, DETAILLANTS, nomFrancais, pointage, proposerMenu, remplacer, listeAchats, articlesValides,
+  JOURS, DETAILLANTS, normaliser, nomFrancais, pointage, proposerMenu, remplacer, listeAchats, articlesValides,
   formaterQuantite, dateLocale, ajouterJours, jeudiDe, coutParPortion, filtrerRecettes, alimentsDe,
 } from './planner.js?v=f7aba16c';
-import { genererCode, nettoyerCode, formaterCode, adresseBase, creerSync } from './sync.js?v=fb0bb7ca';
+import {
+  PROTEINES, validerRecette, assainirPerso, fusionner, creerId, cataloguer, analyserIngredient, ligneIngredient,
+  analyserTexte, marquerVedettes, lienSur,
+} from './recettes.js?v=e9c45e56';
+import { genererCode, nettoyerCode, formaterCode, adresseBase, creerSync } from './sync.js?v=44368ff9';
 
 const CLE_STOCKAGE = 'menu-semaine-v1';
 const CLE_FOYER = 'menu-semaine-foyer';
+const CLE_RECETTES = 'menu-semaine-recettes';
 const PORTIONS_DEFAUT = 4;
 const PORTIONS_MIN = 1;
 const PORTIONS_MAX = 12;
@@ -111,7 +116,9 @@ function sauver() {
 }
 
 let etat = etatParDefaut();
-let recettes = [];
+let fournies = []; // recettes livrées avec l'app (recipes.json)
+let perso = { recettes: [], masquees: [] }; // recettes ajoutées ou modifiées, et recettes à ne plus proposer
+let recettes = []; // fournies + personnelles, voir fusionner()
 let speciaux = { semaine: null, genere: null, articles: [] };
 let prixCourants = null; // prix courants estimés; null si le fichier n'a pas pu être chargé
 let ouvert = null; // index du repas dont le détail est déplié
@@ -119,7 +126,8 @@ let dernierTexte = null; // dernier état enregistré, pour repérer les vrais c
 
 // Synchronisation entre appareils (voir sync.js)
 let baseSync = null; // adresse de la base Firebase; null si non configurée
-let foyer = { code: null, appareil: '', maj: 0 }; // maj : horodatage du dernier changement de l'état
+// maj et majRecettes : horodatages du dernier changement de l'état et des recettes personnelles
+let foyer = { code: null, appareil: '', maj: 0, majRecettes: 0 };
 let sync = null;
 let statutSync = '';
 
@@ -128,7 +136,7 @@ let statutSync = '';
 const actifs = () => etat.detaillants.filter((d) => d.actif).map((d) => d.nom);
 const recetteDe = (id) => recettes.find((r) => r.id === id) ?? null;
 /** Recettes qu'on peut proposer : celles sans aliment à éviter. */
-const permises = () => filtrerRecettes(recettes, etat.evites);
+const permises = () => filtrerRecettes(recettes.filter((r) => !r.masquee), etat.evites);
 const graine = () => (etat.tour ? `${etat.semaine}#${etat.tour}` : etat.semaine);
 
 function articles() {
@@ -198,8 +206,9 @@ function detailsRepas(recette) {
     h('h4', {}, `Ingrédients pour ${etat.portions} portions`),
     h('ul', {}, recette.ingredients.map((ing) => h('li', {},
       ing.base ? ing.nom : `${ing.nom} — ${formaterQuantite(ing.quantite * echelle, ing.unite)}`))),
-    h('h4', {}, 'Préparation'),
-    h('ol', {}, recette.etapes.map((etape) => h('li', {}, etape))));
+    recette.etapes.length > 0 && h('h4', {}, 'Préparation'),
+    recette.etapes.length > 0 && h('ol', {}, recette.etapes.map((etape) => h('li', {}, etape))),
+    recette.source && h('p', {}, h('a', { href: lienSur(recette.source), target: '_blank', rel: 'noopener noreferrer' }, 'Voir la publication d\'origine')));
 }
 
 function afficherMenu() {
@@ -465,6 +474,207 @@ async function copier() {
   setTimeout(() => { bouton.textContent = 'Copier'; }, 2000);
 }
 
+// ---------- Livre de recettes ----------
+
+function lirePerso() {
+  try {
+    return assainirPerso(JSON.parse(localStorage.getItem(CLE_RECETTES)));
+  } catch {
+    return assainirPerso(null);
+  }
+}
+
+function ecrirePerso() {
+  try {
+    localStorage.setItem(CLE_RECETTES, JSON.stringify(perso));
+  } catch {
+    // Voir sauver().
+  }
+}
+
+/** Les recettes ont changé (ici ou sur un autre appareil) : on refait la banque et le menu suit. */
+function appliquerPerso() {
+  recettes = fusionner(fournies, perso);
+  if (ouvert !== null && !recetteDe(etat.menu[ouvert])) ouvert = null;
+  synchroniser(); // remplace les repas dont la recette a été supprimée ou masquée
+  valider();
+  afficherLivre();
+}
+
+/** Enregistre un changement fait sur cet appareil et l'envoie au foyer. */
+function enregistrerPerso() {
+  ecrirePerso();
+  foyer.majRecettes = Date.now();
+  sauverFoyer();
+  sync?.envoyerRecettes(JSON.stringify(perso), foyer.majRecettes);
+  appliquerPerso();
+}
+
+/** Prend les recettes du foyer si elles sont plus récentes. Retourne true si elles ont été prises. */
+function adopterRecettes(valeur) {
+  if (typeof valeur?.recettes !== 'string' || !(valeur.majRecettes > foyer.majRecettes)) return false;
+  let brut;
+  try {
+    brut = JSON.parse(valeur.recettes);
+  } catch {
+    return false;
+  }
+  perso = assainirPerso(brut);
+  foyer.majRecettes = valeur.majRecettes;
+  ecrirePerso();
+  sauverFoyer();
+  return true;
+}
+
+function recevoirRecettes(valeur) {
+  if (adopterRecettes(valeur)) appliquerPerso();
+}
+
+/** Le foyer n'a aucune recette enregistrée alors que cet appareil en a : on les y remet. */
+function renvoyerRecettes() {
+  if (foyer.majRecettes > 0 && (perso.recettes.length > 0 || perso.masquees.length > 0)) {
+    sync?.envoyerRecettes(JSON.stringify(perso), foyer.majRecettes);
+  }
+}
+
+const NOMS_PROTEINES = Object.fromEntries(PROTEINES);
+const ETIQUETTES = { ajoutee: 'Ajoutée', modifiee: 'Modifiée' };
+let enEdition = null; // recette ouverte dans l'éditeur; null pour une nouvelle recette
+
+function afficherLivre() {
+  const cherche = normaliser($('recherche-recettes').value);
+  const trouvees = recettes.filter((r) => !cherche
+    || normaliser(r.nom).includes(cherche)
+    || r.ingredients.some((ing) => normaliser(ing.nom).includes(cherche)));
+  $('compte-recettes').textContent = cherche
+    ? `${trouvees.length} recette${trouvees.length > 1 ? 's' : ''} sur ${recettes.length}`
+    : `${recettes.length} recettes`;
+  $('liste-recettes').replaceChildren(...[...trouvees]
+    .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
+    .map((r) => h('li', {},
+      h('button', { type: 'button', 'data-recette': r.id, onclick: () => ouvrirEditeur(r) },
+        h('span', { class: 'recette-nom' }, r.nom),
+        h('span', { class: 'recette-meta' },
+          `${r.minutes} min · ${NOMS_PROTEINES[r.proteine] ?? 'Autre'}`,
+          ETIQUETTES[r.origine] && h('span', { class: 'etiquette' }, ETIQUETTES[r.origine]),
+          r.masquee && h('span', { class: 'etiquette masquee' }, 'Non proposée'))))));
+}
+
+function montrerVue(editeur) {
+  $('livre-liste-vue').hidden = editeur;
+  $('editeur').hidden = !editeur;
+}
+
+function ouvrirEditeur(recette) {
+  enEdition = recette;
+  const champs = $('editeur').elements;
+  $('titre-editeur').textContent = recette ? 'Modifier la recette' : 'Nouvelle recette';
+  champs.nom.value = recette?.nom ?? '';
+  champs.minutes.value = recette?.minutes ?? 30;
+  champs.portions.value = recette?.portions ?? PORTIONS_DEFAUT;
+  champs.proteine.value = recette?.proteine ?? 'autre';
+  champs.ingredients.value = (recette?.ingredients ?? []).map(ligneIngredient).join('\n');
+  champs.etapes.value = (recette?.etapes ?? []).join('\n');
+  champs.source.value = recette?.source ?? '';
+  champs.masquee.checked = Boolean(recette?.masquee);
+  $('supprimer-recette').hidden = recette?.origine !== 'ajoutee';
+  $('retablir-recette').hidden = recette?.origine !== 'modifiee';
+  $('import').hidden = Boolean(recette);
+  $('import').open = false;
+  $('import-texte').value = '';
+  $('import-message').textContent = '';
+  $('editeur-erreur').textContent = '';
+  montrerVue(true);
+  $('livre').scrollTop = 0;
+}
+
+function importerTexte() {
+  const analyse = analyserTexte($('import-texte').value);
+  const champs = $('editeur').elements;
+  if (analyse.ingredients.length === 0 && analyse.etapes.length === 0) {
+    $('import-message').textContent = 'Aucune recette reconnue dans ce texte. Si la recette n\'est que dans la vidéo, il faut la saisir à la main.';
+    if (analyse.source) champs.source.value = analyse.source;
+    return;
+  }
+  if (analyse.nom) champs.nom.value = analyse.nom;
+  champs.ingredients.value = marquerVedettes(analyse.ingredients, cataloguer(recettes)).join('\n');
+  champs.etapes.value = analyse.etapes.join('\n');
+  if (analyse.source) champs.source.value = analyse.source;
+  $('import-message').textContent = `${analyse.ingredients.length} ingrédient${analyse.ingredients.length > 1 ? 's' : ''} et ${analyse.etapes.length} étape${analyse.etapes.length > 1 ? 's' : ''} reconnus. Vérifiez et corrigez avant d'enregistrer.`;
+  $('import').open = false;
+}
+
+const lignesDe = (texteBrut) => texteBrut.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+
+function enregistrerRecette(evenement) {
+  evenement.preventDefault();
+  const champs = evenement.currentTarget.elements;
+  const erreur = $('editeur-erreur');
+  const catalogue = cataloguer(recettes);
+  const recette = validerRecette({
+    id: enEdition?.id ?? creerId(champs.nom.value, recettes.map((r) => r.id)),
+    nom: champs.nom.value,
+    minutes: Number(champs.minutes.value),
+    portions: Number(champs.portions.value),
+    proteine: champs.proteine.value,
+    ingredients: lignesDe(champs.ingredients.value).map((l) => analyserIngredient(l, catalogue)).filter(Boolean),
+    etapes: lignesDe(champs.etapes.value),
+    source: champs.source.value,
+  });
+  if (!recette) {
+    erreur.textContent = 'Il faut un nom et au moins un ingrédient.';
+    return;
+  }
+  if (champs.source.value.trim() && !recette.source) {
+    erreur.textContent = 'Le lien doit commencer par https://';
+    champs.source.focus();
+    return;
+  }
+  erreur.textContent = '';
+
+  // Une recette fournie enregistrée sans changement ne devient pas une recette « modifiée ».
+  const originale = fournies.find((r) => r.id === recette.id);
+  const identique = originale && JSON.stringify(validerRecette(originale)) === JSON.stringify(recette);
+  const autres = perso.recettes.filter((r) => r.id !== recette.id);
+  const masquees = perso.masquees.filter((id) => id !== recette.id);
+  perso = assainirPerso({
+    recettes: identique ? autres : [...autres, recette],
+    masquees: champs.masquee.checked ? [...masquees, recette.id] : masquees,
+  });
+  enregistrerPerso();
+  montrerVue(false);
+  annoncer(`Recette enregistrée : ${recette.nom}`);
+}
+
+/** Retire une recette ajoutée, ou annule les modifications d'une recette fournie. */
+function retirerRecette(question) {
+  if (!enEdition || !window.confirm(question)) return;
+  perso = assainirPerso({
+    recettes: perso.recettes.filter((r) => r.id !== enEdition.id),
+    masquees: perso.masquees.filter((id) => id !== enEdition.id || enEdition.origine === 'modifiee'),
+  });
+  enregistrerPerso();
+  montrerVue(false);
+}
+
+function brancherLivre() {
+  $('editeur').elements.proteine.replaceChildren(...PROTEINES.map(([cle, nom]) => h('option', { value: cle }, nom)));
+  $('ouvrir-livre').addEventListener('click', () => {
+    $('recherche-recettes').value = '';
+    montrerVue(false);
+    afficherLivre();
+    $('livre').showModal();
+  });
+  $('fermer-livre').addEventListener('click', () => $('livre').close());
+  $('recherche-recettes').addEventListener('input', afficherLivre);
+  $('nouvelle-recette').addEventListener('click', () => ouvrirEditeur(null));
+  $('annuler-recette').addEventListener('click', () => montrerVue(false));
+  $('import-analyser').addEventListener('click', importerTexte);
+  $('editeur').addEventListener('submit', enregistrerRecette);
+  $('supprimer-recette').addEventListener('click', () => retirerRecette(`Supprimer « ${enEdition.nom} »?`));
+  $('retablir-recette').addEventListener('click', () => retirerRecette(`Rétablir la version d'origine de « ${enEdition.nom} »?`));
+}
+
 // ---------- Synchronisation ----------
 
 const TEXTES_SYNC = {
@@ -485,6 +695,7 @@ function lireFoyer() {
     code: nettoyerCode(brut?.code),
     appareil: typeof brut?.appareil === 'string' && /^[a-z0-9]{12}$/.test(brut.appareil) ? brut.appareil : genererCode().slice(0, 12),
     maj: Number.isFinite(brut?.maj) && brut.maj > 0 ? brut.maj : 0,
+    majRecettes: Number.isFinite(brut?.majRecettes) && brut.majRecettes > 0 ? brut.majRecettes : 0,
   };
 }
 
@@ -522,6 +733,7 @@ function recevoir(valeur) {
 function brancher() {
   sync = creerSync({
     base: baseSync, code: foyer.code, appareil: foyer.appareil, surReception: recevoir,
+    surRecettes: recevoirRecettes, surRecettesAbsentes: renvoyerRecettes,
     surStatut: (statut) => { statutSync = statut; afficherSync(); },
   });
 }
@@ -538,14 +750,32 @@ async function rejoindre(code) {
     foyer.code = null;
     return false;
   }
-  if (distant && adopter(distant)) {
-    ouvert = null;
-    synchroniser();
-  } else {
-    dernierTexte = null; // foyer vide : on y dépose l'état de cet appareil
+  if (distant && adopter(distant)) ouvert = null;
+  else dernierTexte = null; // foyer vide : on y dépose l'état de cet appareil
+
+  // Les recettes ne sont jamais perdues en rejoignant : on réunit celles du foyer et celles de l'appareil.
+  let duFoyer = null;
+  try {
+    if (typeof distant?.recettes === 'string') duFoyer = assainirPerso(JSON.parse(distant.recettes));
+  } catch {
+    // Recettes du foyer illisibles : on garde celles de l'appareil.
   }
+  const ids = new Set((duFoyer?.recettes ?? []).map((r) => r.id));
+  const reunies = assainirPerso({
+    recettes: [...(duFoyer?.recettes ?? []), ...perso.recettes.filter((r) => !ids.has(r.id))],
+    masquees: [...(duFoyer?.masquees ?? []), ...perso.masquees],
+  });
+  const aChange = JSON.stringify(reunies) !== JSON.stringify(duFoyer ?? assainirPerso(null));
+  perso = reunies;
+  ecrirePerso();
+  foyer.majRecettes = aChange ? Date.now() : (distant?.majRecettes ?? 0);
+  if (aChange) sync.envoyerRecettes(JSON.stringify(perso), foyer.majRecettes);
+
+  recettes = fusionner(fournies, perso);
+  synchroniser();
   sauverFoyer();
   valider();
+  afficherLivre();
   sync.ecouter();
   return true;
 }
@@ -638,7 +868,7 @@ async function demarrer() {
   try {
     const brutes = await chargerJson('recipes.json');
     if (!Array.isArray(brutes) || brutes.length === 0) throw new Error('recipes.json vide');
-    recettes = brutes;
+    fournies = brutes;
   } catch {
     $('erreur').textContent = 'Impossible de charger les recettes. Vérifiez votre connexion, puis rechargez la page.';
     $('erreur').hidden = false;
@@ -669,18 +899,26 @@ async function demarrer() {
 
   // Membre d'un foyer : on prend l'état le plus récent avant de proposer quoi que ce soit.
   let aEnvoyer = false;
+  let aEnvoyerRecettes = false;
+  perso = lirePerso();
   if (baseSync && foyer.code) {
     brancher();
     const distant = await sync.lire();
     if (distant && distant.maj > foyer.maj) adopter(distant);
     else aEnvoyer = distant === null || (distant && distant.maj < foyer.maj);
+    if (distant !== undefined && !adopterRecettes(distant) && foyer.majRecettes > (distant?.majRecettes ?? 0)) {
+      aEnvoyerRecettes = true;
+    }
   }
+  recettes = fusionner(fournies, perso);
 
   synchroniser();
   if (aEnvoyer) dernierTexte = null; // force l'envoi de l'état local, plus récent que celui du foyer
   valider();
+  if (aEnvoyerRecettes) sync.envoyerRecettes(JSON.stringify(perso), foyer.majRecettes);
   sync?.ecouter();
   window.addEventListener('online', () => sync?.reessayer());
+  brancherLivre();
 
   $('sync-creer').addEventListener('click', () => tenterDeRejoindre(genererCode()));
   $('sync-form').addEventListener('submit', soumettreCode);

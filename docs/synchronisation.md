@@ -52,7 +52,37 @@ l'adresse d'un site.
 ## Ce qui est synchronisé
 
 Magasins et leur ordre, aliments à éviter, portions, menu de la semaine,
-repas gardés, cases cochées de la liste d'achats, spéciaux ajoutés à la main.
+repas gardés, cases cochées de la liste d'achats, spéciaux ajoutés à la main,
+ainsi que les recettes ajoutées, modifiées ou masquées.
+
+Les réglages et les recettes sont envoyés séparément (requêtes `PATCH`) :
+cocher un achat ne renvoie pas toutes les recettes. Quand un appareil rejoint
+un foyer, ses recettes personnelles sont réunies avec celles du foyer.
+
+## Règles plus strictes (facultatif)
+
+Les règles ci-dessus suffisent. Pour limiter aussi la taille des recettes
+enregistrées, on peut les remplacer par celles-ci :
+
+```json
+{
+  "rules": {
+    "foyers": {
+      "$code": {
+        ".read": "$code.length >= 24",
+        ".write": "$code.length >= 24",
+        ".validate": "newData.hasChildren(['etat', 'maj', 'par'])",
+        "etat": { ".validate": "newData.isString() && newData.val().length < 20000" },
+        "maj": { ".validate": "newData.isNumber()" },
+        "par": { ".validate": "newData.isString() && newData.val().length < 40" },
+        "recettes": { ".validate": "newData.isString() && newData.val().length < 500000" },
+        "majRecettes": { ".validate": "newData.isNumber()" },
+        "$autre": { ".validate": false }
+      }
+    }
+  }
+}
+```
 
 En cas de modifications simultanées sur deux appareils, la plus récente
 l'emporte. Hors ligne, les changements sont envoyés au retour de la

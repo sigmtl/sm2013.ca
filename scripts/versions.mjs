@@ -2,7 +2,8 @@
 // navigateur ne mélange jamais une nouvelle page avec d'anciens fichiers en
 // mémoire. À lancer après toute modification de menu/ : npm run versions
 //
-// planner.js, sync.js ← référencés par app.js
+// planner.js ← référencé par app.js et recettes.js
+// sync.js, recettes.js ← référencés par app.js
 // app.js, styles.css ← référencés par index.html
 
 import { createHash } from 'node:crypto';
@@ -20,13 +21,16 @@ function numeroter(texte, fichier, version) {
   return texte.replace(motif, `$1?v=${version}$2`);
 }
 
-/** Contenu attendu de app.js et index.html, avec les versions à jour. */
+/** Contenu attendu des fichiers qui en référencent d'autres, avec les versions à jour. */
 export function fichiersNumerotes() {
-  let app = numeroter(lire('app.js'), 'planner.js', empreinte(lire('planner.js')));
+  const planner = empreinte(lire('planner.js'));
+  const recettes = numeroter(lire('recettes.js'), 'planner.js', planner);
+  let app = numeroter(lire('app.js'), 'planner.js', planner);
   app = numeroter(app, 'sync.js', empreinte(lire('sync.js')));
+  app = numeroter(app, 'recettes.js', empreinte(recettes));
   let page = numeroter(lire('index.html'), 'app.js', empreinte(app));
   page = numeroter(page, 'styles.css', empreinte(lire('styles.css')));
-  return { 'app.js': app, 'index.html': page };
+  return { 'recettes.js': recettes, 'app.js': app, 'index.html': page };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -6,8 +6,8 @@
     <meta name="robots" content="noindex">
     <meta name="color-scheme" content="light dark">
     <title>Menu de la semaine</title>
-    <link rel="stylesheet" href="styles.css?v=fd816cf7">
-    <script type="module" src="app.js?v=319c3ba5"></script>
+    <link rel="stylesheet" href="styles.css?v=5975e6dd">
+    <script type="module" src="app.js?v=08c76549"></script>
 </head>
 <body>
 
@@ -16,7 +16,10 @@
         <h1>Menu de la semaine</h1>
         <p id="periode" class="periode"></p>
     </div>
-    <button type="button" id="ouvrir-reglages" class="discret">Réglages</button>
+    <div class="actions">
+        <button type="button" id="ouvrir-livre" class="discret">Recettes</button>
+        <button type="button" id="ouvrir-reglages" class="discret">Réglages</button>
+    </div>
 </header>
 
 <main>
@@ -117,6 +120,70 @@
         </div>
         <p id="sync-message" class="aide erreur-texte" role="alert"></p>
     </section>
+</dialog>
+
+<dialog id="livre" aria-labelledby="titre-livre">
+    <div id="livre-liste-vue">
+        <div class="barre">
+            <h2 id="titre-livre">Recettes</h2>
+            <button type="button" id="fermer-livre">Fermer</button>
+        </div>
+        <button type="button" id="nouvelle-recette" class="large">Nouvelle recette</button>
+        <input id="recherche-recettes" class="recherche" type="search" placeholder="Chercher une recette ou un ingrédient" aria-label="Chercher une recette ou un ingrédient" autocomplete="off">
+        <p id="compte-recettes" class="aide" role="status"></p>
+        <ul id="liste-recettes" class="recettes"></ul>
+    </div>
+
+    <form id="editeur" class="manuel" hidden novalidate>
+        <div class="barre">
+            <h2 id="titre-editeur">Nouvelle recette</h2>
+            <button type="button" id="annuler-recette">Annuler</button>
+        </div>
+
+        <details id="import" class="import">
+            <summary>Importer un texte (Instagram, TikTok, site web)</summary>
+            <p class="aide">L'importation directe à partir d'un lien n'est pas possible. Copiez la description de la publication ou le texte de la recette, collez-le ici, puis vérifiez le résultat.</p>
+            <label>Texte copié
+                <textarea id="import-texte" rows="6"></textarea>
+            </label>
+            <button type="button" id="import-analyser">Remplir la recette avec ce texte</button>
+        </details>
+        <p id="import-message" class="aide" role="status"></p>
+
+        <label>Nom
+            <input name="nom" type="text" required maxlength="80" autocomplete="off">
+        </label>
+        <div class="trois">
+            <label>Minutes
+                <input name="minutes" type="number" min="1" max="600" inputmode="numeric">
+            </label>
+            <label>Portions
+                <input name="portions" type="number" min="1" max="24" inputmode="numeric">
+            </label>
+            <label>Type
+                <select name="proteine"></select>
+            </label>
+        </div>
+        <label>Ingrédients, un par ligne
+            <textarea name="ingredients" rows="8" required autocapitalize="none" spellcheck="false"></textarea>
+        </label>
+        <p class="aide">Exemples : « 600 g poitrines de poulet », « 2 poivrons », « 1 c. à soupe de miel ». Sans quantité, l'ingrédient va dans le garde-manger. Mettez un astérisque (*) devant ceux à surveiller dans les circulaires.</p>
+        <label>Préparation, une étape par ligne
+            <textarea name="etapes" rows="6"></textarea>
+        </label>
+        <label>Lien d'origine (facultatif)
+            <input name="source" type="url" inputmode="url" maxlength="300" placeholder="https://" autocomplete="off">
+        </label>
+        <label class="case">
+            <input name="masquee" type="checkbox"> Ne plus proposer cette recette dans le menu
+        </label>
+        <p id="editeur-erreur" class="aide erreur-texte" role="alert"></p>
+        <div class="actions">
+            <button type="submit">Enregistrer</button>
+            <button type="button" id="supprimer-recette" hidden>Supprimer</button>
+            <button type="button" id="retablir-recette" hidden>Rétablir l'original</button>
+        </div>
+    </form>
 </dialog>
 
 </body>

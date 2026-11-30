@@ -42,7 +42,7 @@ function fausseBase() {
   base.fetch = async (url, options = {}) => {
     base.appels.push({ url, methode: options.method ?? 'GET' });
     if (base.enPanne) throw new TypeError('réseau');
-    if (options.method === 'PUT') base.valeur = JSON.parse(options.body);
+    if (options.method === 'PATCH') base.valeur = { ...base.valeur, ...JSON.parse(options.body) };
     return { ok: true, status: 200, json: async () => base.valeur };
   };
   base.EventSource = class {
@@ -56,13 +56,16 @@ function fausseBase() {
 
 function client(base, extra = {}) {
   const recu = [];
+  const recettes = [];
+  const absentes = [];
   const statuts = [];
   const sync = creerSync({
     base: 'https://base.test', code: CODE, appareil: 'moi', delai: 0,
     fetch: base.fetch, EventSource: base.EventSource,
-    surReception: (d) => recu.push(d), surStatut: (s) => statuts.push(s), ...extra,
+    surReception: (d) => recu.push(d), surRecettes: (d) => recettes.push(d), surRecettesAbsentes: () => absentes.push(1),
+    surStatut: (s) => statuts.push(s), ...extra,
   });
-  return { sync, recu, statuts };
+  return { sync, recu, recettes, absentes, statuts };
 }
 
 test('lire : rien au début, puis ce qui a été envoyé', async () => {
@@ -73,7 +76,7 @@ test('lire : rien au début, puis ce qui a été envoyé', async () => {
   await attendre();
   assert.deepEqual(base.valeur, { etat: '{"portions":6}', maj: 1000, par: 'moi' });
   assert.equal(base.appels.at(-1).url, `https://base.test/foyers/${CODE}.json`);
-  assert.equal(base.appels.at(-1).methode, 'PUT');
+  assert.equal(base.appels.at(-1).methode, 'PATCH');
   assert.deepEqual(await sync.lire(), { etat: '{"portions":6}', maj: 1000, par: 'moi' });
   assert.equal(statuts.at(-1), 'synchronise');
 });
@@ -94,7 +97,7 @@ test('envoyer regroupe les envois rapprochés et garde le dernier', async () => 
   sync.envoyer('b', 2);
   sync.envoyer('c', 3);
   await attendre(40);
-  assert.equal(base.appels.filter((a) => a.methode === 'PUT').length, 1);
+  assert.equal(base.appels.filter((a) => a.methode === 'PATCH').length, 1);
   assert.equal(base.valeur.etat, 'c');
 });
 
@@ -125,13 +128,13 @@ test('ecouter : reçoit les changements des autres appareils, pas les siens', as
   flux.emettre('put', { path: '/', data: null });
   flux.emettre('put', { path: '/', data: { etat: 7 } });
   flux.emettre('keep-alive', null);
-  assert.deepEqual(recu, [{ etat: 'x', maj: 5, par: 'autre' }]);
+  assert.deepEqual(recu, [{ etat: 'x', maj: 5 }]);
 
   // Changement partiel : on relit la valeur complète
   base.valeur = { etat: 'z', maj: 9, par: 'autre' };
   flux.emettre('put', { path: '/etat', data: 'z' });
   await attendre();
-  assert.deepEqual(recu.at(-1), { etat: 'z', maj: 9, par: 'autre' });
+  assert.deepEqual(recu.at(-1), { etat: 'z', maj: 9 });
 
   sync.arreter();
   assert.equal(flux.ferme, true);
@@ -169,5 +172,48 @@ test('des reconnexions répétées ne retardent pas un envoi en attente', async 
     sync.reessayer();
   }
   assert.equal(base.valeur?.etat, 'a', 'envoyé malgré les reconnexions');
-  assert.equal(base.appels.filter((a) => a.methode === 'PUT').length, 1);
+  assert.equal(base.appels.filter((a) => a.methode === 'PATCH').length, 1);
+});
+
+test('recettes : envoyées à part, regroupées avec l\'état s\'ils partent ensemble', async () => {
+  const base = fausseBase();
+  const { sync } = client(base);
+  sync.envoyer('e1', 10);
+  sync.envoyerRecettes('r1', 11);
+  await attendre();
+  assert.equal(base.appels.filter((a) => a.methode === 'PATCH').length, 1, 'un seul envoi');
+  assert.deepEqual(base.valeur, { etat: 'e1', maj: 10, recettes: 'r1', majRecettes: 11, par: 'moi' });
+  sync.envoyer('e2', 12);
+  await attendre();
+  assert.deepEqual(base.valeur, { etat: 'e2', maj: 12, recettes: 'r1', majRecettes: 11, par: 'moi' }, 'l\'état seul ne renvoie pas les recettes');
+  assert.deepEqual(await sync.lire(), base.valeur);
+});
+
+test('ecouter : recettes reçues par « put » complet ou par « patch » partiel', () => {
+  const base = fausseBase();
+  const { sync, recu, recettes, absentes } = client(base);
+  sync.ecouter();
+  const flux = base.flux[0];
+  flux.emettre('put', { path: '/', data: { etat: 'x', maj: 5, par: 'autre', recettes: 'r', majRecettes: 6 } });
+  assert.deepEqual(recu, [{ etat: 'x', maj: 5 }]);
+  assert.deepEqual(recettes, [{ recettes: 'r', majRecettes: 6 }]);
+  flux.emettre('patch', { path: '/', data: { recettes: 'r2', majRecettes: 7, par: 'autre' } });
+  assert.deepEqual(recettes.at(-1), { recettes: 'r2', majRecettes: 7 });
+  assert.equal(recu.length, 1, 'un patch de recettes ne touche pas l\'état');
+  flux.emettre('patch', { path: '/', data: { etat: 'y', maj: 8, par: 'autre' } });
+  assert.deepEqual(recu.at(-1), { etat: 'y', maj: 8 });
+  assert.equal(absentes.length, 0, 'un patch partiel ne dit rien sur l\'absence de recettes');
+  flux.emettre('patch', { path: '/', data: { recettes: 'r3', majRecettes: 9, par: 'moi' } });
+  flux.emettre('patch', { path: '/', data: { recettes: 12, majRecettes: 9, par: 'autre' } });
+  assert.equal(recettes.length, 2, 'ni les siennes, ni les invalides');
+});
+
+test('ecouter : un foyer complet sans recettes est signalé', () => {
+  const base = fausseBase();
+  const { sync, absentes } = client(base);
+  sync.ecouter();
+  base.flux[0].emettre('put', { path: '/', data: { etat: 'x', maj: 5, par: 'autre' } });
+  assert.equal(absentes.length, 1);
+  base.flux[0].emettre('put', { path: '/', data: null });
+  assert.equal(absentes.length, 1);
 });
