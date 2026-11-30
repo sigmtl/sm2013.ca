@@ -6,7 +6,7 @@ import {
 import {
   PROTEINES, validerRecette, assainirPerso, fusionner, creerId, cataloguer, analyserIngredient, ligneIngredient,
   analyserTexte, marquerVedettes, lienSur, noter, commenter, retirerCommentaire, reunirAvis, estEcartee, NOTE_MIN_PROPOSEE,
-} from './recettes.js?v=1194b02e';
+} from './recettes.js?v=af9eda6d';
 import { genererCode, nettoyerCode, formaterCode, adresseBase, creerSync } from './sync.js?v=44368ff9';
 
 const CLE_STOCKAGE = 'menu-semaine-v1';

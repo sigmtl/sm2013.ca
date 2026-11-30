@@ -612,7 +612,7 @@ https://www.tiktok.com/@chef/video/123456`);
     await contexte.close();
   }
 
-  // 14. Une note de 3 étoiles ou moins écarte la recette des prochaines propositions
+  // 14. Une note de moins de 3 étoiles écarte la recette des prochaines propositions
   {
     const { page, contexte, erreurs } = await ouvrir();
     const depart = await noms(page);
@@ -621,23 +621,23 @@ https://www.tiktok.com/@chef/video/123456`);
       await page.locator(`[data-jour="${jour}"] .avis .etoile`).nth(etoiles - 1).click();
     };
 
-    // Jeudi : 3 étoiles. Vendredi : 4 étoiles. Samedi : 1 étoile, mais gardé.
-    await noterJour(0, 3);
-    assert.match(await page.locator('[data-jour="0"] .avis').innerText(), /Moins de 4 étoiles : cette recette ne sera plus proposée/);
-    await noterJour(1, 4);
+    // Jeudi : 2 étoiles. Vendredi : 3 étoiles. Samedi : 1 étoile, mais gardé.
+    await noterJour(0, 2);
+    assert.match(await page.locator('[data-jour="0"] .avis').innerText(), /Moins de 3 étoiles : cette recette ne sera plus proposée/);
+    await noterJour(1, 3);
     assert.doesNotMatch(await page.locator('[data-jour="1"] .avis').innerText(), /ne sera plus proposée/);
     await noterJour(2, 1);
     await page.locator('[data-jour="2"] button.verrou').click();
     assert.deepEqual(await noms(page), depart, 'noter ne change pas le menu de la semaine en cours');
 
-    // Reproposer : le 3 étoiles disparaît, le repas gardé reste même à 1 étoile
+    // Reproposer : le 2 étoiles disparaît, le repas gardé reste même à 1 étoile
     await page.click('#reproposer');
     let menu = await noms(page);
-    assert.ok(!menu.includes(depart[0]), 'la recette à 3 étoiles n\'est plus proposée');
+    assert.ok(!menu.includes(depart[0]), 'la recette à 2 étoiles n\'est plus proposée');
     assert.equal(menu[2], depart[2], 'un repas gardé reste, même mal noté');
     assert.equal(new Set(menu).size, 7);
 
-    // Elle ne revient jamais, ni avec « Changer » ni en reproposant; celle à 4 étoiles peut revenir
+    // Elle ne revient jamais, ni avec « Changer » ni en reproposant; celle à 3 étoiles peut revenir
     const vus = new Set();
     for (let i = 0; i < 90; i += 1) {
       await page.locator('[data-jour="4"] button.changer').click();
@@ -650,16 +650,16 @@ https://www.tiktok.com/@chef/video/123456`);
       menu = await noms(page);
       assert.ok(!menu.includes(depart[0]), 'jamais reproposée');
     }
-    assert.ok(vus.has(depart[1]) || menu.includes(depart[1]), 'la recette à 4 étoiles reste proposable');
+    assert.ok(vus.has(depart[1]) || menu.includes(depart[1]), 'la recette à 3 étoiles reste proposable');
 
     // Le livre l'indique
     await page.click('#ouvrir-livre');
     const ligne = page.locator('#liste-recettes li', { hasText: depart[0] }).first();
-    assert.match(await ligne.innerText(), /★ 3[\s\S]*Non proposée/);
+    assert.match(await ligne.innerText(), /★ 2[\s\S]*Non proposée/);
     await ligne.locator('button').click();
     assert.match(await page.locator('#editeur-avis').innerText(), /ne sera plus proposée/);
-    // Remonter la note à 5 la rend de nouveau proposable
-    await page.locator('#editeur-avis .etoile').nth(4).click();
+    // Remonter la note à 3 la rend de nouveau proposable
+    await page.locator('#editeur-avis .etoile').nth(2).click();
     assert.doesNotMatch(await page.locator('#editeur-avis').innerText(), /ne sera plus proposée/);
     await page.click('#annuler-recette');
     assert.doesNotMatch(await page.locator('#liste-recettes li', { hasText: depart[0] }).first().innerText(), /Non proposée/);

@@ -256,11 +256,11 @@ test('reunirAvis : la note du premier l\'emporte, les commentaires s\'additionne
   assert.deepEqual(reunirAvis({}, {}), {});
 });
 
-test('estEcartee : 3 étoiles ou moins, jamais une recette sans note', () => {
-  assert.equal(NOTE_MIN_PROPOSEE, 4);
+test('estEcartee : moins de 3 étoiles, jamais une recette sans note', () => {
+  assert.equal(NOTE_MIN_PROPOSEE, 3);
   let p = vide();
   assert.equal(estEcartee(p, 'tacos-boeuf'), false, 'pas de note');
-  for (const [note, attendu] of [[1, true], [2, true], [3, true], [4, false], [5, false]]) {
+  for (const [note, attendu] of [[1, true], [2, true], [3, false], [4, false], [5, false]]) {
     p = noter(vide(), 'tacos-boeuf', note);
     assert.equal(estEcartee(p, 'tacos-boeuf'), attendu, `${note} étoile(s)`);
   }
