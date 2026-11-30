@@ -280,6 +280,44 @@ dialog::backdrop { background: rgb(0 0 0 / 0.5); }
 .manuel .case input { width: 20px; min-height: 0; height: 20px; padding: 0; accent-color: var(--accent); }
 .manuel .actions { flex-wrap: wrap; }
 
+/* Notes et commentaires */
+.avis { margin-top: 4px; }
+.avis h4 { margin: 0 0 4px; font-size: 0.9rem; color: var(--doux); }
+.etoiles { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+.etoile {
+    width: 40px;
+    min-height: 40px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--doux);
+    font-size: 1.6rem;
+    line-height: 1;
+}
+.etoile[aria-pressed=true] { color: #c98a00; }
+.note-texte { margin-left: 8px; color: var(--doux); font-size: 0.9rem; }
+.note { color: #c98a00; font-weight: 600; white-space: nowrap; }
+.commentaires { list-style: none; margin: 8px 0 0; padding: 0; }
+.commentaires li { margin: 0 0 8px; padding: 8px 10px; border-left: 3px solid var(--trait); background: var(--fond); border-radius: 0 8px 8px 0; }
+.commentaires p { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.commentaire-pied { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; color: var(--doux); font-size: 0.85rem; }
+.commentaire-pied button { min-height: 32px; padding: 2px 10px; font-size: 0.85rem; }
+.avis textarea {
+    width: 100%;
+    margin-top: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--trait);
+    border-radius: 8px;
+    background: var(--fond);
+    color: var(--texte);
+    font: inherit;
+    resize: vertical;
+}
+.ajouter-commentaire { margin-top: 6px; min-height: 36px; font-size: 0.9rem; }
+@media (prefers-color-scheme: dark) {
+    .etoile[aria-pressed=true], .note { color: #f2c14e; }
+}
+
 /* Livre de recettes */
 .entete .actions { flex-wrap: wrap; justify-content: flex-end; }
 #livre { width: min(100vw - 24px, 640px); height: calc(100dvh - 24px); }
@@ -333,7 +371,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.5); }
         --accent: #000; --rabais-fond: #fff; --rabais-texte: #000;
     }
     body { padding: 0; font-size: 12pt; }
-    .sans-impression, #ouvrir-reglages, .repas-actions, .portions button, .bandeau, dialog { display: none !important; }
+    .sans-impression, #ouvrir-reglages, #ouvrir-livre, .avis, .repas-actions, .portions button, .bandeau, dialog { display: none !important; }
     .repas { border: 0; padding: 2px 0; }
     .magasin, .groupe { break-inside: avoid; }
 }

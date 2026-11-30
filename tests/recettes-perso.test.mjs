@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   validerRecette, assainirPerso, fusionner, creerId, cataloguer, analyserIngredient, ligneIngredient,
-  analyserTexte, lienSur, marquerVedettes, PROTEINES,
+  analyserTexte, lienSur, marquerVedettes, PROTEINES, noter, commenter, retirerCommentaire, reunirAvis,
 } from '../menu/recettes.js';
 
 const banque = JSON.parse(readFileSync(new URL('../menu/recipes.json', import.meta.url), 'utf8'));
@@ -66,8 +66,8 @@ test('assainirPerso : recettes valides seulement, sans doublon', () => {
   const p = assainirPerso({ recettes: [bonne(), bonne(), { id: 'x' }, null], masquees: ['a', 'a', 5, 'b'] });
   assert.equal(p.recettes.length, 1);
   assert.deepEqual(p.masquees, ['a', 'b']);
-  assert.deepEqual(assainirPerso(null), { recettes: [], masquees: [] });
-  assert.deepEqual(assainirPerso({ recettes: 'x', masquees: {} }), { recettes: [], masquees: [] });
+  assert.deepEqual(assainirPerso(null), { recettes: [], masquees: [], avis: {} });
+  assert.deepEqual(assainirPerso({ recettes: 'x', masquees: {}, avis: [] }), { recettes: [], masquees: [], avis: {} });
 });
 
 test('fusionner : fournies, modifiées, ajoutées, masquées', () => {
@@ -193,4 +193,65 @@ test('marquerVedettes : au plus trois ingrédients connus comme vedettes', () =>
 test('PROTEINES couvre toutes les protéines de la banque', () => {
   const cles = PROTEINES.map(([c]) => c);
   for (const r of banque) assert.ok(cles.includes(r.proteine), r.proteine);
+});
+
+const vide = () => assainirPerso(null);
+
+test('assainirPerso : avis valides seulement', () => {
+  const p = assainirPerso({ avis: {
+    'tacos-boeuf': { note: 4, commentaires: [{ texte: '  Très bon  ', date: '2026-11-30' }, { texte: '', date: '2026-11-30' }, 'x', { texte: 'Sans date' }] },
+    'saumon-erable': { note: 9, commentaires: 'non' },
+    'riz-frit-poulet': { note: 2.5 },
+    'Pas Un Id': { note: 3 },
+    vide: { note: 0, commentaires: [] },
+    seul: { commentaires: [{ texte: 'Juste un mot', date: 'hier' }] },
+  } });
+  assert.deepEqual(p.avis, {
+    'tacos-boeuf': { note: 4, commentaires: [{ texte: 'Très bon', date: '2026-11-30' }, { texte: 'Sans date', date: '' }] },
+    seul: { note: 0, commentaires: [{ texte: 'Juste un mot', date: '' }] },
+  });
+  const long = assainirPerso({ avis: { a: { note: 5, commentaires: Array.from({ length: 80 }, (_, i) => ({ texte: `c${i}${'x'.repeat(900)}`, date: '2026-01-01' })) } } });
+  assert.equal(long.avis.a.commentaires.length, 30);
+  assert.equal(long.avis.a.commentaires[0].texte.length, 500);
+});
+
+test('noter : fixe la note, la retire si on reclique dessus, sans toucher au reste', () => {
+  let p = noter(vide(), 'tacos-boeuf', 4);
+  assert.deepEqual(p.avis, { 'tacos-boeuf': { note: 4, commentaires: [] } });
+  p = noter(p, 'tacos-boeuf', 5);
+  assert.equal(p.avis['tacos-boeuf'].note, 5);
+  p = noter(p, 'tacos-boeuf', 5);
+  assert.deepEqual(p.avis, {}, 'note retirée et avis vide supprimé');
+  const avant = vide();
+  assert.deepEqual(noter(avant, 'x', 9).avis, {}, 'note hors limites ignorée');
+  assert.deepEqual(avant, vide(), 'l\'original n\'est pas modifié');
+});
+
+test('commenter et retirerCommentaire', () => {
+  let p = commenter(vide(), 'tacos-boeuf', '  Doubler le fromage.  ', '2026-11-30');
+  p = commenter(p, 'tacos-boeuf', 'Les enfants adorent', '2026-12-01');
+  assert.deepEqual(p.avis['tacos-boeuf'], { note: 0, commentaires: [
+    { texte: 'Doubler le fromage.', date: '2026-11-30' },
+    { texte: 'Les enfants adorent', date: '2026-12-01' },
+  ] });
+  assert.equal(commenter(p, 'tacos-boeuf', '   ', '2026-12-01'), p, 'commentaire vide ignoré');
+  p = noter(p, 'tacos-boeuf', 3);
+  p = retirerCommentaire(p, 'tacos-boeuf', 0);
+  assert.deepEqual(p.avis['tacos-boeuf'], { note: 3, commentaires: [{ texte: 'Les enfants adorent', date: '2026-12-01' }] });
+  p = retirerCommentaire(p, 'tacos-boeuf', 5);
+  assert.equal(p.avis['tacos-boeuf'].commentaires.length, 1, 'index inconnu ignoré');
+  p = retirerCommentaire(noter(p, 'tacos-boeuf', 3), 'tacos-boeuf', 0);
+  assert.deepEqual(p.avis, {});
+  assert.deepEqual(retirerCommentaire(vide(), 'inconnu', 0).avis, {});
+});
+
+test('reunirAvis : la note du premier l\'emporte, les commentaires s\'additionnent sans doublon', () => {
+  const a = { r1: { note: 4, commentaires: [{ texte: 'A', date: '2026-11-01' }] }, r2: { note: 0, commentaires: [{ texte: 'B', date: '2026-11-02' }] } };
+  const b = { r1: { note: 2, commentaires: [{ texte: 'A', date: '2026-11-01' }, { texte: 'C', date: '2026-11-03' }] }, r2: { note: 5, commentaires: [] }, r3: { note: 1, commentaires: [] } };
+  assert.deepEqual(reunirAvis(a, b), {
+    r1: { note: 4, commentaires: [{ texte: 'A', date: '2026-11-01' }, { texte: 'C', date: '2026-11-03' }] },
+    r2: { note: 5, commentaires: [{ texte: 'B', date: '2026-11-02' }] },
+    r3: { note: 1, commentaires: [] },
+  });
+  assert.deepEqual(reunirAvis({}, {}), {});
 });

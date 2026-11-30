@@ -5,8 +5,8 @@ import {
 } from './planner.js?v=f7aba16c';
 import {
   PROTEINES, validerRecette, assainirPerso, fusionner, creerId, cataloguer, analyserIngredient, ligneIngredient,
-  analyserTexte, marquerVedettes, lienSur,
-} from './recettes.js?v=e9c45e56';
+  analyserTexte, marquerVedettes, lienSur, noter, commenter, retirerCommentaire, reunirAvis,
+} from './recettes.js?v=b20c4020';
 import { genererCode, nettoyerCode, formaterCode, adresseBase, creerSync } from './sync.js?v=44368ff9';
 
 const CLE_STOCKAGE = 'menu-semaine-v1';
@@ -117,7 +117,7 @@ function sauver() {
 
 let etat = etatParDefaut();
 let fournies = []; // recettes livrées avec l'app (recipes.json)
-let perso = { recettes: [], masquees: [] }; // recettes ajoutées ou modifiées, et recettes à ne plus proposer
+let perso = { recettes: [], masquees: [], avis: {} }; // recettes ajoutées ou modifiées, et recettes à ne plus proposer
 let recettes = []; // fournies + personnelles, voir fusionner()
 let speciaux = { semaine: null, genere: null, articles: [] };
 let prixCourants = null; // prix courants estimés; null si le fichier n'a pas pu être chargé
@@ -208,7 +208,43 @@ function detailsRepas(recette) {
       ing.base ? ing.nom : `${ing.nom} — ${formaterQuantite(ing.quantite * echelle, ing.unite)}`))),
     recette.etapes.length > 0 && h('h4', {}, 'Préparation'),
     recette.etapes.length > 0 && h('ol', {}, recette.etapes.map((etape) => h('li', {}, etape))),
-    recette.source && h('p', {}, h('a', { href: lienSur(recette.source), target: '_blank', rel: 'noopener noreferrer' }, 'Voir la publication d\'origine')));
+    recette.source && h('p', {}, h('a', { href: lienSur(recette.source), target: '_blank', rel: 'noopener noreferrer' }, 'Voir la publication d\'origine')),
+    blocAvis(recette.id, 'menu'));
+}
+
+// ---------- Notes et commentaires ----------
+
+const dateLongue = new Intl.DateTimeFormat('fr-CA', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const noteDe = (id) => perso.avis[id]?.note ?? 0;
+
+function changerAvis(nouveau) {
+  if (nouveau === perso) return;
+  perso = nouveau;
+  enregistrerPerso();
+}
+
+/** Étoiles, commentaires et champ d'ajout pour une recette. `contexte` distingue le menu du livre. */
+function blocAvis(id, contexte) {
+  const { note = 0, commentaires = [] } = perso.avis[id] ?? {};
+  const champ = h('textarea', { rows: 2, maxlength: 500, 'aria-label': 'Nouveau commentaire', placeholder: 'Un commentaire? (ex. doubler la sauce)', 'data-focus': `commentaire-${contexte}` });
+  return h('div', { class: 'avis' },
+    h('h4', {}, 'Note et commentaires'),
+    h('div', { class: 'etoiles', role: 'group', 'aria-label': 'Note' },
+      [1, 2, 3, 4, 5].map((n) => h('button', {
+        type: 'button', class: 'etoile', 'aria-pressed': String(n <= note), 'aria-label': `Noter ${n} sur 5`,
+        'data-focus': `note-${contexte}-${n}`, onclick: () => changerAvis(noter(perso, id, n)),
+      }, n <= note ? '★' : '☆')),
+      h('span', { class: 'note-texte' }, note > 0 ? `${note} sur 5` : 'Pas encore notée')),
+    commentaires.length > 0 && h('ul', { class: 'commentaires' }, commentaires.map((c, i) => h('li', {},
+      h('p', {}, c.texte),
+      h('div', { class: 'commentaire-pied' },
+        h('span', {}, c.date ? dateLongue.format(new Date(`${c.date}T00:00:00Z`)) : ''),
+        h('button', { type: 'button', class: 'discret', 'aria-label': `Retirer le commentaire « ${c.texte.slice(0, 40)} »`, onclick: () => changerAvis(retirerCommentaire(perso, id, i)) }, 'Retirer'))))),
+    champ,
+    h('button', {
+      type: 'button', class: 'ajouter-commentaire', 'data-focus': `ajouter-commentaire-${contexte}`,
+      onclick: () => changerAvis(commenter(perso, id, champ.value, dateLocale())),
+    }, 'Ajouter le commentaire'));
 }
 
 function afficherMenu() {
@@ -235,6 +271,7 @@ function afficherMenu() {
           }, recette.nom),
           h('p', { class: 'repas-meta' },
             h('span', {}, `${recette.minutes} min`),
+            noteDe(recette.id) > 0 && h('span', { class: 'note', 'aria-label': `Note : ${noteDe(recette.id)} sur 5` }, `★ ${noteDe(recette.id)}`),
             cout !== null && h('span', { class: 'cout' }, `environ ${argent.format(cout)} $/portion`),
             rabais > 0 && h('span', { class: 'rabais' }, `${rabais} rabais`))),
         h('div', { class: 'repas-actions sans-impression' },
@@ -498,7 +535,7 @@ function appliquerPerso() {
   if (ouvert !== null && !recetteDe(etat.menu[ouvert])) ouvert = null;
   synchroniser(); // remplace les repas dont la recette a été supprimée ou masquée
   valider();
-  afficherLivre();
+  garderFocus(afficherLivre);
 }
 
 /** Enregistre un changement fait sur cet appareil et l'envoie au foyer. */
@@ -556,8 +593,11 @@ function afficherLivre() {
         h('span', { class: 'recette-nom' }, r.nom),
         h('span', { class: 'recette-meta' },
           `${r.minutes} min · ${NOMS_PROTEINES[r.proteine] ?? 'Autre'}`,
+          noteDe(r.id) > 0 && h('span', { class: 'note', 'aria-label': `Note : ${noteDe(r.id)} sur 5` }, `★ ${noteDe(r.id)}`),
           ETIQUETTES[r.origine] && h('span', { class: 'etiquette' }, ETIQUETTES[r.origine]),
           r.masquee && h('span', { class: 'etiquette masquee' }, 'Non proposée'))))));
+  // Note et commentaires de la recette ouverte dans l'éditeur (rien pour une nouvelle recette)
+  $('editeur-avis').replaceChildren(...(enEdition ? [blocAvis(enEdition.id, 'livre')] : []));
 }
 
 function montrerVue(editeur) {
@@ -584,6 +624,7 @@ function ouvrirEditeur(recette) {
   $('import-texte').value = '';
   $('import-message').textContent = '';
   $('editeur-erreur').textContent = '';
+  afficherLivre();
   montrerVue(true);
   $('livre').scrollTop = 0;
 }
@@ -640,7 +681,9 @@ function enregistrerRecette(evenement) {
   perso = assainirPerso({
     recettes: identique ? autres : [...autres, recette],
     masquees: champs.masquee.checked ? [...masquees, recette.id] : masquees,
+    avis: perso.avis,
   });
+  enEdition = null;
   enregistrerPerso();
   montrerVue(false);
   annoncer(`Recette enregistrée : ${recette.nom}`);
@@ -652,7 +695,10 @@ function retirerRecette(question) {
   perso = assainirPerso({
     recettes: perso.recettes.filter((r) => r.id !== enEdition.id),
     masquees: perso.masquees.filter((id) => id !== enEdition.id || enEdition.origine === 'modifiee'),
+    // Les avis suivent la recette : ils disparaissent seulement si elle est supprimée.
+    avis: Object.fromEntries(Object.entries(perso.avis).filter(([id]) => id !== enEdition.id || enEdition.origine === 'modifiee')),
   });
+  enEdition = null;
   enregistrerPerso();
   montrerVue(false);
 }
@@ -668,7 +714,7 @@ function brancherLivre() {
   $('fermer-livre').addEventListener('click', () => $('livre').close());
   $('recherche-recettes').addEventListener('input', afficherLivre);
   $('nouvelle-recette').addEventListener('click', () => ouvrirEditeur(null));
-  $('annuler-recette').addEventListener('click', () => montrerVue(false));
+  $('annuler-recette').addEventListener('click', () => { enEdition = null; montrerVue(false); });
   $('import-analyser').addEventListener('click', importerTexte);
   $('editeur').addEventListener('submit', enregistrerRecette);
   $('supprimer-recette').addEventListener('click', () => retirerRecette(`Supprimer « ${enEdition.nom} »?`));
@@ -764,6 +810,7 @@ async function rejoindre(code) {
   const reunies = assainirPerso({
     recettes: [...(duFoyer?.recettes ?? []), ...perso.recettes.filter((r) => !ids.has(r.id))],
     masquees: [...(duFoyer?.masquees ?? []), ...perso.masquees],
+    avis: reunirAvis(duFoyer?.avis ?? {}, perso.avis),
   });
   const aChange = JSON.stringify(reunies) !== JSON.stringify(duFoyer ?? assainirPerso(null));
   perso = reunies;
