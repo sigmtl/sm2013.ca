@@ -92,7 +92,7 @@ export function assainirPerso(brut) {
 
 const NOTE_MAX = 5;
 /** Note à partir de laquelle une recette notée reste proposée au menu. */
-export const NOTE_MIN_PROPOSEE = 4;
+export const NOTE_MIN_PROPOSEE = 3;
 const MAX_COMMENTAIRES = 30;
 const ID_RECETTE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
