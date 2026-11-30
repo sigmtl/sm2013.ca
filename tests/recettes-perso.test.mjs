@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   validerRecette, assainirPerso, fusionner, creerId, cataloguer, analyserIngredient, ligneIngredient,
-  analyserTexte, lienSur, marquerVedettes, PROTEINES, noter, commenter, retirerCommentaire, reunirAvis,
+  analyserTexte, lienSur, marquerVedettes, PROTEINES, noter, commenter, retirerCommentaire, reunirAvis, estEcartee, NOTE_MIN_PROPOSEE,
 } from '../menu/recettes.js';
 
 const banque = JSON.parse(readFileSync(new URL('../menu/recipes.json', import.meta.url), 'utf8'));
@@ -254,4 +254,17 @@ test('reunirAvis : la note du premier l\'emporte, les commentaires s\'additionne
     r3: { note: 1, commentaires: [] },
   });
   assert.deepEqual(reunirAvis({}, {}), {});
+});
+
+test('estEcartee : 3 étoiles ou moins, jamais une recette sans note', () => {
+  assert.equal(NOTE_MIN_PROPOSEE, 4);
+  let p = vide();
+  assert.equal(estEcartee(p, 'tacos-boeuf'), false, 'pas de note');
+  for (const [note, attendu] of [[1, true], [2, true], [3, true], [4, false], [5, false]]) {
+    p = noter(vide(), 'tacos-boeuf', note);
+    assert.equal(estEcartee(p, 'tacos-boeuf'), attendu, `${note} étoile(s)`);
+  }
+  p = commenter(vide(), 'tacos-boeuf', 'Sans note', '2026-11-30');
+  assert.equal(estEcartee(p, 'tacos-boeuf'), false, 'commentaire sans note');
+  assert.equal(estEcartee(p, 'inconnue'), false);
 });

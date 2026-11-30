@@ -5,8 +5,8 @@ import {
 } from './planner.js?v=f7aba16c';
 import {
   PROTEINES, validerRecette, assainirPerso, fusionner, creerId, cataloguer, analyserIngredient, ligneIngredient,
-  analyserTexte, marquerVedettes, lienSur, noter, commenter, retirerCommentaire, reunirAvis,
-} from './recettes.js?v=b20c4020';
+  analyserTexte, marquerVedettes, lienSur, noter, commenter, retirerCommentaire, reunirAvis, estEcartee, NOTE_MIN_PROPOSEE,
+} from './recettes.js?v=1194b02e';
 import { genererCode, nettoyerCode, formaterCode, adresseBase, creerSync } from './sync.js?v=44368ff9';
 
 const CLE_STOCKAGE = 'menu-semaine-v1';
@@ -137,6 +137,16 @@ const actifs = () => etat.detaillants.filter((d) => d.actif).map((d) => d.nom);
 const recetteDe = (id) => recettes.find((r) => r.id === id) ?? null;
 /** Recettes qu'on peut proposer : celles sans aliment à éviter. */
 const permises = () => filtrerRecettes(recettes.filter((r) => !r.masquee), etat.evites);
+/**
+ * Recettes parmi lesquelles choisir un nouveau repas : les recettes permises, sans celles
+ * notées trop bas. Les repas déjà au menu (`dejaAuMenu`) restent utilisables même mal notés :
+ * une note basse écarte la recette des prochaines propositions, elle ne vide pas la semaine en cours.
+ */
+function aProposer(dejaAuMenu) {
+  const gardes = new Set(dejaAuMenu.filter(Boolean));
+  return permises().filter((r) => gardes.has(r.id) || !estEcartee(perso, r.id));
+}
+
 const graine = () => (etat.tour ? `${etat.semaine}#${etat.tour}` : etat.semaine);
 
 function articles() {
@@ -150,7 +160,7 @@ function proposer(garder) {
   const disponibles = permises();
   const verrouilles = etat.menu.map((id, i) => (garder(i) && disponibles.some((r) => r.id === id) ? id : null));
   etat.menu = proposerMenu({
-    recettes: disponibles, articles: articles(), detaillantsActifs: actifs(), semaine: graine(),
+    recettes: aProposer(verrouilles), articles: articles(), detaillantsActifs: actifs(), semaine: graine(),
     verrouilles, precedents: etat.precedents,
   });
 }
@@ -235,6 +245,7 @@ function blocAvis(id, contexte) {
         'data-focus': `note-${contexte}-${n}`, onclick: () => changerAvis(noter(perso, id, n)),
       }, n <= note ? '★' : '☆')),
       h('span', { class: 'note-texte' }, note > 0 ? `${note} sur 5` : 'Pas encore notée')),
+    estEcartee(perso, id) && h('p', { class: 'aide ecartee' }, `Moins de ${NOTE_MIN_PROPOSEE} étoiles : cette recette ne sera plus proposée dans le menu.`),
     commentaires.length > 0 && h('ul', { class: 'commentaires' }, commentaires.map((c, i) => h('li', {},
       h('p', {}, c.texte),
       h('div', { class: 'commentaire-pied' },
@@ -394,7 +405,7 @@ function changer(index) {
   const courant = etat.menu[index];
   if (courant) etat.exclus[index] = [...new Set([...etat.exclus[index], courant])];
   const neuf = remplacer({
-    menu: etat.menu, index, recettes: permises(), articles: articles(), detaillantsActifs: actifs(),
+    menu: etat.menu, index, recettes: aProposer(etat.menu), articles: articles(), detaillantsActifs: actifs(),
     semaine: graine(), precedents: etat.precedents, exclus: etat.exclus[index],
   });
   // Toutes les recettes ont été refusées pour ce jour : on recommence le tour.
@@ -595,7 +606,7 @@ function afficherLivre() {
           `${r.minutes} min · ${NOMS_PROTEINES[r.proteine] ?? 'Autre'}`,
           noteDe(r.id) > 0 && h('span', { class: 'note', 'aria-label': `Note : ${noteDe(r.id)} sur 5` }, `★ ${noteDe(r.id)}`),
           ETIQUETTES[r.origine] && h('span', { class: 'etiquette' }, ETIQUETTES[r.origine]),
-          r.masquee && h('span', { class: 'etiquette masquee' }, 'Non proposée'))))));
+          (r.masquee || estEcartee(perso, r.id)) && h('span', { class: 'etiquette masquee' }, 'Non proposée'))))));
   // Note et commentaires de la recette ouverte dans l'éditeur (rien pour une nouvelle recette)
   $('editeur-avis').replaceChildren(...(enEdition ? [blocAvis(enEdition.id, 'livre')] : []));
 }

@@ -295,6 +295,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.5); }
     line-height: 1;
 }
 .etoile[aria-pressed=true] { color: #c98a00; }
+.avis .ecartee { margin: 4px 0 0; }
 .note-texte { margin-left: 8px; color: var(--doux); font-size: 0.9rem; }
 .note { color: #c98a00; font-weight: 600; white-space: nowrap; }
 .commentaires { list-style: none; margin: 8px 0 0; padding: 0; }

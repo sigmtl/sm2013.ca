@@ -91,6 +91,8 @@ export function assainirPerso(brut) {
 // ---------- Notes et commentaires ----------
 
 const NOTE_MAX = 5;
+/** Note à partir de laquelle une recette notée reste proposée au menu. */
+export const NOTE_MIN_PROPOSEE = 4;
 const MAX_COMMENTAIRES = 30;
 const ID_RECETTE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -122,6 +124,12 @@ function avecAvis(perso, id, avis) {
 }
 
 const avisDe = (perso, id) => perso.avis[id] ?? { note: 0, commentaires: [] };
+
+/** Vrai si la recette a reçu une note trop basse pour être encore proposée (une recette sans note ne l'est jamais). */
+export function estEcartee(perso, id) {
+  const note = perso.avis[id]?.note ?? 0;
+  return note > 0 && note < NOTE_MIN_PROPOSEE;
+}
 
 /** Note une recette de 1 à 5. Redonner la même note la retire. */
 export function noter(perso, id, note) {
