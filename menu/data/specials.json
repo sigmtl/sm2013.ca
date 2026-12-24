@@ -1,174 +1,86 @@
 {
- "semaine": "2026-12-17",
- "genere": "2026-12-17T16:09:39.914Z",
+ "semaine": "2026-12-24",
+ "genere": "2026-12-24T16:55:25.203Z",
  "articles": [
   {
    "detaillant": "Maxi",
-   "nom": "AUBERGINE OU COURGETTE VERTE",
-   "prix": 3,
-   "texte": "/lb",
-   "unite": "lb",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Maxi",
-   "nom": "BACON LAFLEUR, 65-500 G",
-   "prix": 4.99,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Maxi",
-   "nom": "BIFTECK À SANDWICH D'INTÉRIEUR DE RONDE",
-   "prix": 13.99,
-   "texte": "/lb",
-   "unite": "lb",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Maxi",
-   "nom": "BOEUF ET PORC HACHÉ FORMAT CLUB",
+   "nom": "AILES DE POULET FLAMINGO OU LA CAGE OU POULET LOLLIPOP, SAUCISSES EN PÂTE OU BOUCHÉES DE POITRINE DE POULET LA CAGE, 400-750 g",
    "prix": 6.99,
-   "texte": "/lb",
-   "unite": "lb",
-   "valideJusqua": "2026-12-23"
+   "texte": "Prix membres",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Maxi",
-   "nom": "CHAMPIGNONS ENTIERS BLANCS PC, 227 g",
-   "prix": 1.44,
+   "nom": "BŒUF HACHE MAIGRE, 450 G",
+   "prix": 4.5,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Maxi",
-   "nom": "couronne de brocoli",
-   "prix": 2.49,
+   "nom": "CHAMPIGNONS ENTIERS BLANCS PC®",
+   "prix": 2,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Maxi",
-   "nom": "COURONNE DE CREVETTES SEAQUEST®, 227 g",
-   "prix": 6,
+   "nom": "CHOU-FLEUR",
+   "prix": 5.99,
+   "texte": "",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "Maxi",
+   "nom": "CREVETTES CRUES OU CUITES 36-55/LB, 300 G OU COURONNE DE CREVETTES 227 G OU PÉTONCLES DE BAIE, 400 G SEAQUEST® OU VIANDE DE CREVETTE SAUVAGES D'ARGENTINE MARINA DEL REY 300 G MARINA DEL REY 300 G",
+   "prix": 6.44,
    "texte": "+tx",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Maxi",
-   "nom": "CREVETTES BLANCHES CRUES DU PACIFIQUE SEAQUEST®",
-   "prix": 6.5,
+   "nom": "CROUSTILLANTS DE POULET FARCIS CHEDDAR-BROCOLI JONATHAN GARNIER",
+   "prix": 8,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Maxi",
-   "nom": "CREVETTES BLANCHES DU PACIFIQUE CRUES OU CUITES SEAQUEST®",
-   "prix": 13,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Maxi",
-   "nom": "CREVETTES CRUES EN PAPILLON À GRILLER À L'AIL ET FINES HERBES PC",
-   "prix": 11,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Maxi",
-   "nom": "CREVETTES CRUES MARINA DEL REY, 20/40/LB, 300 G OU PÉTONCLES DE BAIE, 400 G SEAQUEST®",
-   "prix": 7,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Maxi",
-   "nom": "CREVETTES TEMPURA",
-   "prix": 12,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Maxi",
-   "nom": "DARNE DE SAUMON DE L'ATLANTIQUE",
-   "prix": 13,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Maxi",
-   "nom": "DARNES DE THON",
-   "prix": 10,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Maxi",
-   "nom": "ESSENCES OU COLORANTS ALIMENTAIRES CLUB HOUSE SPICES, SEASONING, EXTRACTS, DRY SAUCE MIX OR FOOD COLOURING",
-   "prix": null,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Maxi",
-   "nom": "FILET DE SAUMON COHO",
+   "nom": "FILET DE SAUMON COHO DÉCONGELÉ",
    "prix": 18,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Maxi",
-   "nom": "FILET DE SAUMON DE L'ATLANTIQUE OU STEELHEAD",
-   "prix": 8.88,
-   "texte": "/lb",
-   "unite": "lb",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Maxi",
-   "nom": "FILET DE TILAPIA FRAIS",
-   "prix": 11,
+   "nom": "FILETS DE POISSON SEAQUEST®, CERTAINES VARIÉTÉS, 400 G OU SAUMON COHO FUMÉ NANUK, 85 G, SURGELÉS |FISH FILLETS OR SMOKED COHO SALMON",
+   "prix": 7.5,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Maxi",
-   "nom": "FILETS DE MORUE OU D'AIGLEFIN SEAQUEST",
-   "prix": 10.99,
+   "nom": "FROMAGE FETA 400 G OU BRIE DOUBLE CRÈME 450 G PC OU BURRATA BELLA CASARA 250 G",
+   "prix": 9.88,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Maxi",
-   "nom": "FROMAGE BOCCONCINI OU FETA TRE STELLE",
-   "prix": 7,
+   "nom": "FROMAGE HAVARTI, CHEDDAR, BLEU OU FROMAGE À LA CRÈME CASTELLO",
+   "prix": 6.44,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Maxi",
-   "nom": "FROMAGE CHEDDAR, GOUDA OU SUISSE MONSIEUR GUSTAV",
-   "prix": 6,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Maxi",
@@ -176,207 +88,151 @@
    "prix": 6,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Maxi",
-   "nom": "JAMBON FUMÉ P'TIT CAPRICE LAFLEUR",
+   "nom": "JAMBON STYLE TOUPIE ROYAL",
+   "prix": 6.79,
+   "texte": "",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "Maxi",
+   "nom": "POIVRONS DOUX ROUGES, ORANGE OU JAUNES",
+   "prix": 2.99,
+   "texte": "lb",
+   "unite": "lb",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "Maxi",
+   "nom": "POMMES DE TERRE ROUGES, JAUNES OU RUSSET DÉLICES DU MARCHÉ MC, SAC DE 10 LB",
+   "prix": 3.99,
+   "texte": "",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "Maxi",
+   "nom": "RÔTI DE POITRINE DE POULET MARCANGELO",
+   "prix": 14,
+   "texte": "",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "Maxi",
+   "nom": "SAUCISSES DALISA",
    "prix": 6,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Maxi",
-   "nom": "MASCARPONE PC SPLENDIDO®, 500 G OU CHEDDAR GREAT BRITISH, 400 G",
-   "prix": 9,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Maxi",
-   "nom": "MORCEAUX DE SAUMON DE L'ATLANTIQUE FRAIS",
-   "prix": 10,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Maxi",
-   "nom": "PATATES DOUCES, ANGLAIS |SWEET POTATOES OR ENGLISH CUCUMBERS",
-   "prix": 1.99,
-   "texte": "/lb",
-   "unite": "lb",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Maxi",
-   "nom": "PILONS OU HAUTS DE CUISSE DE POULET MAPLE LEAF PRIME, FRAIS",
-   "prix": 9,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Maxi",
-   "nom": "POITRINES DE POULET",
-   "prix": 4.99,
-   "texte": "/lb",
-   "unite": "lb",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Maxi",
-   "nom": "POIVRONS DOUX DÉLICES DU MARCHÉ OU COEURS DE ROMAINE",
+   "nom": "SAUCISSES DE POULET OU À DÉJEUNER ULTIMATE",
    "prix": 5.99,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Maxi",
-   "nom": "POMMES DE TERRE JAUNES DÉLICES DU MARCHÉ, sac de 10 lb",
-   "prix": 2.99,
+   "nom": "SAUMON FUMÉ OU CUBES DE SAUMON POUR TARTARE JONATHAN GARNIER",
+   "prix": 8.88,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Maxi",
-   "nom": "POMMES DE TERRE JAUNES LA GABRIELLE OU ROUGES LA RAPHAËLLE",
-   "prix": 4.5,
+   "nom": "SURIMI, 227 G OU CREVETTES CRUES, 51-70/LB OU CUITES, 61-90/LB, 160 G SEAQUEST® OU SAUMON ARC-EN-CIEL FUMÉ 50 G OU DARNE DE THON JAUNE 92 G OU GRATIN PÊCHE DU JOUR, 150 G",
+   "prix": 3.77,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Maxi",
-   "nom": "RIZ VITE & BON BEN'S ORIGINAL, 132 G OU PURÉE DE POMMES DE TERRE IDAHOAN, 113 G",
-   "prix": 1,
+   "nom": "THON OCEAN'S, 85-170 G, LÉGUMES GÉANT VERT OU POIS LESIEUR, 341-398 ML OU SARDINES GOLD SEAL, 125 G",
+   "prix": 1.44,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Maxi",
-   "nom": "SALADE DE THON RIO MARE",
-   "prix": 4,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Maxi",
-   "nom": "SAUCISSES FUMÉES DE POULET ULTIMATE MAPLE LODGE FARMS",
-   "prix": 5,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Maxi",
-   "nom": "SAUCISSES LAFLEUR FRAÎCHES",
-   "prix": 7.99,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Maxi",
-   "nom": "SURIMI, 227 G OU CREVETTES CRUES, 51-70/LB OU CUITES, 61-90/LB, 160 G SEAQUEST® OU SAUMON ARC-EN-CIEL, 50 G OU DARNE DE THON JAUNE, 92 G OU GRATIN PÊCHE DU JOUR, 150 G",
-   "prix": 3.78,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Maxi",
-   "nom": "THON CLOVER LEAF, 85-170 G OU PURÉE DE POMMES SANS NOM®, 620 ML",
-   "prix": 1.5,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Maxi",
-   "nom": "TILAPIA 1,36 KG OU POMPANO 800 G SEAQUEST®",
+   "nom": "TILAPIA, 1,36 KG OU POMPANO, 800 G SEAQUEST*",
    "prix": 9,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Maxi",
-   "nom": "TOFU UNISOYA",
-   "prix": 3,
+   "nom": "TROUSSE DE POMMES DE TERRE THE LITTLE POTATO COMPANY",
+   "prix": 5,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Super C",
-   "nom": "bacon précuit fumé",
-   "prix": 15,
+   "nom": "ANIS-FENOUIL ANDY BOY OU COURONNE DE BROCOLI",
+   "prix": 2.77,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Super C",
    "nom": "bifteck ou rôti de filet mignon",
    "prix": 16.88,
-   "texte": "/lb - 37,21$/kg",
-   "unite": "lb",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Super C",
-   "nom": "boeuf haché maigre",
-   "prix": 8.99,
    "texte": "/lb",
    "unite": "lb",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Super C",
-   "nom": "champignons blancs",
-   "prix": 2.49,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Super C",
-   "nom": "Cheddar blanc vieilli 1 an Irrésistible",
-   "prix": 13.29,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Super C",
-   "nom": "côtelettes de porc frais désossées",
-   "prix": 2.99,
-   "texte": "/lb - 6,59$/kg",
-   "unite": "lb",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Super C",
-   "nom": "courgettes",
-   "prix": 2.49,
+   "nom": "biftecks français",
+   "prix": 10.77,
    "texte": "/lb",
    "unite": "lb",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Super C",
-   "nom": "couronne de brocoli",
-   "prix": 2.79,
+   "nom": "BOEUF HACHÉ MI-MAIGRE",
+   "prix": 6.97,
+   "texte": "/lb - 15,37$/kg",
+   "unite": "lb",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "Super C",
+   "nom": "CHAMPIGNONS BLANCS",
+   "prix": 2.47,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "Super C",
+   "nom": "chou-fleur",
+   "prix": 3.97,
+   "texte": "",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "Super C",
+   "nom": "CÔTELETTES DE PORC FRAIS",
+   "prix": 3.77,
+   "texte": "/lb à l'achat d'un sac de 8.31 lb",
+   "unite": "lb",
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Super C",
@@ -384,7 +240,7 @@
    "prix": 8,
    "texte": "+TX",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Super C",
@@ -392,7 +248,7 @@
    "prix": 10,
    "texte": "+TX",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Super C",
@@ -400,7 +256,7 @@
    "prix": 30,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Super C",
@@ -408,31 +264,15 @@
    "prix": 20,
    "texte": "+TX",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Super C",
-   "nom": "CREVETTES BLANCHES DU PACIFIQUE IRRESISTIBLE",
+   "nom": "CREVETTES PANÉES BLUE WATER",
    "prix": 7.99,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Super C",
-   "nom": "crevettes blanches du Pacifique Irrésistible",
-   "prix": 15.99,
-   "texte": "+TX",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Super C",
-   "nom": "crevettes blanches du Paficique Irrésistible",
-   "prix": 10,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Super C",
@@ -440,15 +280,23 @@
    "prix": 11.99,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Super C",
-   "nom": "CUISSES DE POULET FRAIS AVEC DOS",
-   "prix": 1.85,
-   "texte": "/lb",
-   "unite": "lb",
-   "valideJusqua": "2026-12-23"
+   "nom": "crevettes sauvages d'Argentine Irresistible",
+   "prix": 6.77,
+   "texte": "",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "Super C",
+   "nom": "crevettes tempura Irrésistible",
+   "prix": 9.97,
+   "texte": "",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Super C",
@@ -456,47 +304,39 @@
    "prix": 16,
    "texte": "+TX",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Super C",
-   "nom": "émincé de jambon ou de poitrine de dinde Selection",
-   "prix": 5.49,
+   "nom": "émincé de jambon Première Moisson",
+   "prix": 5.97,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Super C",
-   "nom": "Feta en saumure Selection",
-   "prix": 16,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Super C",
-   "nom": "goberge à saveur de crabe Selection",
-   "prix": 9.99,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Super C",
-   "nom": "hauts de cuisse de poulet sans peau",
-   "prix": 6.99,
-   "texte": "/lb",
+   "nom": "filet de saumon Atlantique frais",
+   "prix": 13.97,
+   "texte": "/lb - 30,80$/kg",
    "unite": "lb",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Super C",
-   "nom": "jambon fumé au noyer Sugardale",
-   "prix": 2.99,
-   "texte": "/lb - 6,59$/kg",
+   "nom": "filets de porc frais",
+   "prix": 3.77,
+   "texte": "/lb - 8,31$/kg",
    "unite": "lb",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "Super C",
+   "nom": "fromage feta Selection",
+   "prix": 4.97,
+   "texte": "",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Super C",
@@ -504,47 +344,55 @@
    "prix": 18.99,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Super C",
-   "nom": "nids d'oignons et crevettes Irrésistible",
-   "prix": 6.99,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Super C",
-   "nom": "patates douces, céleri rave",
-   "prix": 0.69,
+   "nom": "PATATES DOUCES OU CÉLERI RAVE",
+   "prix": 0.47,
    "texte": "/lb",
    "unite": "lb",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Super C",
-   "nom": "pommes de terre",
+   "nom": "poitrines de poulet frais désossées",
+   "prix": 6.97,
+   "texte": "/lb",
+   "unite": "lb",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "Super C",
+   "nom": "pommes de terre frites Cavendish |Cavendish Potatoes",
+   "prix": 2.97,
+   "texte": "",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "Super C",
+   "nom": "pommes de terre Russet",
    "prix": 3.99,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
+   "texte": "/sac 10 lb",
+   "unite": "lb",
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Super C",
-   "nom": "pommes de terre grelots The Little Potato Co.",
-   "prix": 3.99,
+   "nom": "salade de thon Rio Mare",
+   "prix": 3.97,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Super C",
-   "nom": "saucisses porc et boeuf Lafleur",
-   "prix": 5.99,
+   "nom": "SAUCISSES SELECTION",
+   "prix": 8.97,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Super C",
@@ -552,7 +400,7 @@
    "prix": 19.99,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Super C",
@@ -560,7 +408,7 @@
    "prix": 9.99,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Super C",
@@ -568,23 +416,15 @@
    "prix": 19.99,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Super C",
    "nom": "saumon coho fumé Nanuk",
-   "prix": 9.99,
+   "prix": 9.97,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Super C",
-   "nom": "saumon steelhead fumé Dom",
-   "prix": 11.99,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Super C",
@@ -592,7 +432,7 @@
    "prix": 3.99,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Super C",
@@ -600,7 +440,7 @@
    "prix": 1.69,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Walmart",
@@ -676,11 +516,19 @@
   },
   {
    "detaillant": "Walmart",
-   "nom": "Ens. de construction Les champignons des bois",
-   "prix": 114.86,
+   "nom": "Fleurons de brocoli Mon marché fraîcheur",
+   "prix": 3.97,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "Walmart",
+   "nom": "Fleurons de brocoli ou de brocoli et de chou-fleur Mon marché fraîcheur",
+   "prix": 3.97,
+   "texte": "",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Walmart",
@@ -689,22 +537,6 @@
    "texte": "",
    "unite": "",
    "valideJusqua": "2026-12-24"
-  },
-  {
-   "detaillant": "Walmart",
-   "nom": "Galettes de pommes de terre, rondelles d'oignon douces et crostillantes ou quartiers de pommes de terre à l'ail et au romarin Les fermes Cavendish",
-   "prix": 8.96,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "Walmart",
-   "nom": "Galettes de pommes de terre, rondelles d'oignon douces et croustillantes ou quartiers de pommes de terre à l'ail et au romarin Les fermes Cavendish",
-   "prix": 8.96,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
   },
   {
    "detaillant": "Walmart",
@@ -724,11 +556,11 @@
   },
   {
    "detaillant": "Walmart",
-   "nom": "Maison champignon à surprises VTech Baby",
-   "prix": 19.97,
+   "nom": "Mère Michel dinner ham 800 g or Maple Leaf or Schneiders ham 600 - 700 g",
+   "prix": 8.97,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Walmart",
@@ -745,6 +577,14 @@
    "texte": "",
    "unite": "",
    "valideJusqua": "2026-12-24"
+  },
+  {
+   "detaillant": "Walmart",
+   "nom": "œufs Lovo de calibre gros provenant de poules élevées en liberté",
+   "prix": 8.96,
+   "texte": "",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "Walmart",
@@ -780,6 +620,14 @@
   },
   {
    "detaillant": "Walmart",
+   "nom": "Portion de saumon de l'Atlantique Mon marché fraîcheur",
+   "prix": 18.13,
+   "texte": "lb",
+   "unite": "lb",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "Walmart",
    "nom": "Poulet, saucisses italiennes ou pointes de steak à base de plantes Beyond Meat",
    "prix": 8.88,
    "texte": "",
@@ -793,14 +641,6 @@
    "texte": "lb",
    "unite": "lb",
    "valideJusqua": "2026-12-24"
-  },
-  {
-   "detaillant": "Walmart",
-   "nom": "Sauce aux prunes ou aigre-douce VH",
-   "prix": 3.18,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
   },
   {
    "detaillant": "Walmart",
@@ -836,403 +676,267 @@
   },
   {
    "detaillant": "IGA",
-   "nom": "BACON FUMÉ FUMOIRS GOSSELIN",
-   "prix": 14.99,
-   "texte": "Avec carte Scène+",
+   "nom": "AILES DE POULET OU HAUTS DE CUISSE DE POULET DÉSOSSÉS PANÉS SURGELÉS FLAMINGO",
+   "prix": 13.99,
+   "texte": "À partir de",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "IGA",
-   "nom": "BIFTECK DE FAUX-FILET OU DE CONTRE-FILET WAGYU JAPONAIS",
-   "prix": null,
+   "nom": "BACON OLYMEL",
+   "prix": 4.99,
+   "texte": "Prix Membre Scène+",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "IGA",
+   "nom": "BACON VALEUR PLUS",
+   "prix": 4,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "IGA",
-   "nom": "BIFTECK FRANÇAIS Format familial",
-   "prix": 9.99,
-   "texte": "/lb 22,02$/kg",
-   "unite": "lb",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "BIFTECK FRANÇAIS Format familial OU RÔTI FRANÇAIS Non bardé Provenant de boeuf",
-   "prix": 9.99,
-   "texte": "/lb 22,02$/kg",
-   "unite": "lb",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "BOLOGNE, DINDE OU JAMBON VEGGIE YVES VEGGIE CUISINE",
+   "nom": "BEURRE AUX POIS CHICHES COMPLIMENTS",
    "prix": 5.99,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "BROCOLI BIOLOGIQUE",
-   "prix": 3.97,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "CAROTTES RÂPÉES OU SALADE DE BROCOLI",
-   "prix": 2.99,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "CHAMPIGNONS OU LÉGUMES COMPLIMENTS",
-   "prix": 0.99,
-   "texte": "avec carte Scene+",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "CÔTELETTES DE LONGE DE PORC FRAIS DESOSÉES MARINÉES",
-   "prix": 4.99,
-   "texte": "/lb 11,00$/kg",
-   "unite": "lb",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "COURGETTES VERTES",
-   "prix": 2.47,
-   "texte": "/lb 5,44$/kg",
-   "unite": "lb",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "CREVETTES AUX FINES HERBES ET À L'AIL SURGELÉS PANACHE",
-   "prix": null,
-   "texte": "",
-   "unite": "",
    "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "IGA",
-   "nom": "CREVETTES BLANCHES DU PACIFIQUE CRUES SURGELÉES COMPLIMENTS",
-   "prix": 16.99,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "CREVETTES NORDIQUES CUITES",
-   "prix": 3.99,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "CREVETTES POPCORN NON CUITES PANÉES SURGELÉES",
-   "prix": 13,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "CREVETTES SAUVAGES D'ARGENTINE CRUES SURGELÉES MARINA DEL REY",
-   "prix": 14.99,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-30"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "CUBES DE SAUMON SURGELÉS POUR TARTARE",
-   "prix": 14.99,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "FILET DE SAUMON FRAIS MARINÉ C'EST PRÊT! À CUIRE",
-   "prix": 15.99,
-   "texte": "/lb 35,25$/kg",
-   "unite": "lb",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "FILETS DE SAUMON ATLANTIQUE CANADIEN FRAIS",
-   "prix": 9.77,
-   "texte": "/lb 21,54$/kg",
-   "unite": "lb",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "FLEURETTES DE BROCOLI",
-   "prix": 2.99,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "FLEURETTES DE CHOU-FLEUR",
-   "prix": 2.99,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "FROMAGE FETA OU BOCCONCINI SAPUTO (170 ou 200 g) FROMAGE RICOTTA FIORELLA OU DI CAMPAGNA SAPUTO (300 ou 400 g) OU TRECCE DI MOZZARINA FRESCA SAPUTO (160 g)",
-   "prix": 3.99,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "GNOCCHI À POÊLER OU PÂTES FARCIES FRAÎCHES OLIVIERI",
-   "prix": 9.99,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "GRAVLAX DE SAUMON SURGELÉ RICARDO",
-   "prix": 8.99,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "HAUTS DE CUISSE DE POULET FRAIS DÉSOSSÉS",
-   "prix": 8.99,
-   "texte": "/lb 19,82$/kg",
-   "unite": "lb",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "JAMBON BLANC PERRON",
-   "prix": 3.49,
-   "texte": "/100g",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "JAMBON ÉMINCÉ OU HACHÉ PAYSAN",
-   "prix": 10.99,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "JAMBON FUMÉ LAFLEUR P'TIT CAPRICE",
-   "prix": 11.99,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "JAMBON FUMÉ MÈRE MICHEL",
-   "prix": 3.19,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "LANIÈRES DE POITRINE DE POULET CUIT MAPLE LEAF",
-   "prix": 9.99,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "MÉLANGE DE CREVETTES ET DE PÉTONCLES SURGELÉS GREEN OCEAN",
-   "prix": 8.99,
-   "texte": "Avec carte Scène+",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "ŒUFS BLANCS COMPLIMENTS",
-   "prix": 3.49,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "PAVÉ DE SAUMON OU DE TRUITE FUMÉS SURGELÉS FUMOIRS GOSSELIN",
-   "prix": 7.99,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "POITRINES DE POULET FRAIS",
-   "prix": 4.99,
-   "texte": "/lb 13,99$/kg",
-   "unite": "lb",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "POITRINES DE POULET FRAIS DÉSOSSÉES ASSAISONNÉES C'EST PRÊT! À CUIRE",
+   "nom": "BIFTECK ATTENDRI OU SANDWICH",
    "prix": 10.99,
    "texte": "/lb 24,23$/kg",
    "unite": "lb",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "IGA",
-   "nom": "POITRINES DE POULET POUR FONDUE CHINOISE OU RACLETTE",
+   "nom": "BŒUF HACHÉ MI-MAIGRE D'ÉPAULE STERLING SILVER",
+   "prix": 9.99,
+   "texte": "",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "IGA",
+   "nom": "CHAMPIGNONS BLANCS ENTIERS",
+   "prix": 5,
+   "texte": "",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "IGA",
+   "nom": "COURONNE DE CREVETTES CUITES SURGELÉES COMPLIMENTS",
+   "prix": 8.99,
+   "texte": "+tx",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "IGA",
+   "nom": "COURONNE DE CREVETTES CUITES SURGELÉES COMPLIMENTS",
+   "prix": 21.99,
+   "texte": "",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "IGA",
+   "nom": "COURONNE DE CREVETTES GÉANTES CUITES SURGELÉES COMPLIMENTS",
    "prix": 11.99,
-   "texte": "/lb 26,43$/kg",
-   "unite": "lb",
-   "valideJusqua": "2026-12-23"
+   "texte": "+tx",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "IGA",
-   "nom": "POMMES DE TERRE FRITES SURGELÉES McCAIN",
+   "nom": "CREVETTES SAUVAGES D'ARGENTINE CRUES SURGELÉES",
+   "prix": 14.99,
+   "texte": "",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "IGA",
+   "nom": "CREVETTES SAUVAGES D'ARGENTINE CRUES SURGELÉES GREEN OCEAN",
+   "prix": 6.99,
+   "texte": "",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "IGA",
+   "nom": "DARNES DE THON SURGELÉES OU DÉCONGELÉES",
+   "prix": 14.99,
+   "texte": "/lb",
+   "unite": "lb",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "IGA",
+   "nom": "FILET DE SAUMON ATLANTIQUE FRAIS",
+   "prix": 35,
+   "texte": "",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "IGA",
+   "nom": "FILETS DE SAUMON DÉCONGELÉS",
+   "prix": 15.99,
+   "texte": "/lb 35,25$/kg",
+   "unite": "lb",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "IGA",
+   "nom": "FROMAGE MOZZARELLA FRESCA SAPUTO",
+   "prix": 8.49,
+   "texte": "",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "IGA",
+   "nom": "GALETTES DE POMMES DE TERRE LES FERMES CAVENDISH",
+   "prix": 3.49,
+   "texte": "",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "IGA",
+   "nom": "GALETTES DE POMMES DE TERRE OU POMMES DE TERRE FRITES SURGELÉES LES FERMES CAVENDISH",
+   "prix": 3.49,
+   "texte": "",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "IGA",
+   "nom": "HAUTS DE CUISSE DE POULET DÉSOSSÉS PANÉS SURGELÉS PINTY'S",
+   "prix": 13.99,
+   "texte": "À partir de",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "IGA",
+   "nom": "JAMBON FUMÉ GASPÉSIEN Forêt-Noire, À l'ancienne",
+   "prix": 3.19,
+   "texte": "/100 g",
+   "unite": "100g",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "IGA",
+   "nom": "JAMBON FUMÉ TOUPIE DÉSOSSÉ OLYMEL",
+   "prix": 9.99,
+   "texte": "",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "IGA",
+   "nom": "JAMBON TRANCHÉ GASPÉSIEN",
+   "prix": 5.99,
+   "texte": "",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "IGA",
+   "nom": "ŒUFS BLANCS LOVO",
    "prix": 5.49,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "IGA",
-   "nom": "POMMES DE TERRE GRELOTS THE LITTLE POTATO COMPANY",
-   "prix": 6.99,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "POMMES DE TERRE LA GABRIELLE",
-   "prix": 3.99,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "POMMES DE TERRE LA RAPHAËLLE",
-   "prix": 3.99,
-   "texte": "",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "POMMES DE TERRE MAMZELLS",
+   "nom": "POMMES DE TERRE",
    "prix": 4.99,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "IGA",
-   "nom": "POMMES DE TERRE RUSSET",
-   "prix": 1.88,
+   "nom": "POMMES DE TERRE GRELOTS THE LITTLE POTATO CO.",
+   "prix": 6.99,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "IGA",
-   "nom": "RÔTI DE BOEUF HAUT DE SURLONGE ASSAISONNÉ TOP GOURMET",
-   "prix": 18.99,
-   "texte": "/lb 41,87$/kg",
+   "nom": "POMMES DE TERRES RISSOLÉES SURGELÉES VALEUR PLUS",
+   "prix": 10,
+   "texte": "",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "IGA",
+   "nom": "PORC HACHÉ MAIGRE",
+   "prix": 4.49,
+   "texte": "/lb 9,90$/kg",
    "unite": "lb",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "IGA",
-   "nom": "SAUCISSES FRAÎCHES À DÉJEUNER LAFLEUR OU SAUCISSES FRAÎCHES LA FERNANDIÈRE",
+   "nom": "SAUCISSES À DÉJEUNER SURGELÉES VALEURS PLUS",
+   "prix": 12,
+   "texte": "",
+   "unite": "",
+   "valideJusqua": "2026-12-30"
+  },
+  {
+   "detaillant": "IGA",
+   "nom": "SAUCISSES FRAÎCHES STEFANO FAITA",
    "prix": 8.99,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "IGA",
-   "nom": "SAUCISSES FUMÉES HYGRADE",
-   "prix": 9.99,
-   "texte": "3/ ou 3.99 ch.",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "SAUCISSES GOURMANDES PRÉCUITES FURCA",
-   "prix": 9.99,
+   "nom": "SAUCISSES FUMÉES LESTERS",
+   "prix": 4.99,
    "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "IGA",
-   "nom": "SAUCISSES PRÉCUITES",
-   "prix": 6.99,
-   "texte": "/lb 15,41$/kg",
+   "nom": "SAUCISSES PRÉCUITES C'EST PRÊT! À CUIRE",
+   "prix": 7.49,
+   "texte": "/lb",
    "unite": "lb",
    "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "IGA",
-   "nom": "SAUCISSES PRÉCUITES C'EST PRET! À CUIRE",
-   "prix": 6.99,
-   "texte": "/lb 15,41$/kg",
-   "unite": "lb",
+   "nom": "SAUMON FUMÉ SURGELÉ SUSHI À LA MAISON",
+   "prix": 10.99,
+   "texte": "",
+   "unite": "",
    "valideJusqua": "2026-12-30"
   },
   {
    "detaillant": "IGA",
-   "nom": "SAUMON ATLANTIQUE FUMÉ STYLE PASTRAMI DÉCONGELÉ",
-   "prix": 6.49,
-   "texte": "/100g",
+   "nom": "THON PÂLE OU AROMATISÉ COMPLIMENTS",
+   "prix": 1.79,
+   "texte": "",
    "unite": "",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "SCHNEIDERS OLDE FASHIONED BONE-IN SMOKED HAM",
-   "prix": 3.99,
-   "texte": "/lb 8,80$/kg",
-   "unite": "lb",
-   "valideJusqua": "2026-12-23"
-  },
-  {
-   "detaillant": "IGA",
-   "nom": "TOFU UNISOYA",
-   "prix": 6,
-   "texte": "2/ ou 3 ch.",
-   "unite": "",
-   "valideJusqua": "2026-12-23"
+   "valideJusqua": "2026-12-30"
   }
  ]
 }
