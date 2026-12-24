@@ -171,6 +171,8 @@ button:disabled { opacity: 0.45; cursor: default; }
 .repas-actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .recette { border-color: var(--accent); color: var(--accent); font-weight: 600; }
 .repas-actions button { min-height: 36px; padding: 4px 12px; font-size: 0.9rem; }
+.repas.saute { border-style: dashed; background: transparent; }
+.repas.saute .repas-nom { color: var(--doux); font-weight: 400; }
 .verrou[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--accent-texte); }
 
 .details { grid-column: 1 / -1; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--trait); }
