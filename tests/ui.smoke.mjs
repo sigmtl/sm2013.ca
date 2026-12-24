@@ -216,7 +216,31 @@ try {
     // Les autres magasins n'ont pas ce lien
     const ligneIga = page.locator('section.magasin[data-detaillant="IGA"] .ligne').first();
     await ligneIga.locator('input[type=checkbox]').check();
-    assert.equal(await page.locator('section.magasin:not([data-detaillant="Walmart"]) a.commander, .groupe a.commander').count(), 0);
+    assert.equal(await page.locator('section.magasin:not([data-detaillant="Walmart"]) a.commander').count(), 0);
+
+    // Articles pas en spécial et garde-manger : même lien, avec le nom de l'ingrédient
+    const groupes = page.locator('section.groupe');
+    assert.equal(await groupes.count(), 2, 'sections « pas en spécial » et « garde-manger »');
+    for (let g = 0; g < 2; g += 1) {
+      const ligne = groupes.nth(g).locator('.ligne').first();
+      const nom = (await ligne.locator('.quoi').innerText()).trim();
+      const lien = ligne.locator('a.commander');
+      assert.ok(await lien.isHidden(), `${nom} : pas de lien avant de cocher`);
+      await ligne.locator('input[type=checkbox]').check();
+      assert.ok(await lien.isVisible(), `${nom} : lien une fois coché`);
+      assert.equal(await lien.getAttribute('href'), `https://www.walmart.ca/fr/search?q=${encodeURIComponent(nom)}`);
+      assert.equal(await lien.getAttribute('rel'), 'noopener noreferrer');
+    }
+    assert.equal(await page.locator('section.groupe .ligne a.commander').count(), await page.locator('section.groupe .ligne').count(), 'chaque article hors spécial a son lien');
+
+    // Walmart désactivé dans les réglages : plus aucun lien de commande
+    await page.click('#ouvrir-reglages');
+    await page.locator('#liste-detaillants input[data-detaillant="Walmart"]').uncheck();
+    await page.click('#fermer-reglages');
+    assert.equal(await page.locator('a.commander').count(), 0, 'aucun lien quand Walmart n\'est pas un de mes magasins');
+    await page.click('#ouvrir-reglages');
+    await page.locator('#liste-detaillants input[data-detaillant="Walmart"]').check();
+    await page.click('#fermer-reglages');
     // Après rechargement, l'article est toujours coché et le lien toujours là
     await page.reload();
     await page.waitForSelector('[data-jour]');
