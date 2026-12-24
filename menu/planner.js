@@ -360,3 +360,18 @@ export function coutParPortion(recette, prixCourants, articles, detaillantsActif
   }
   return total / recette.portions;
 }
+
+// ---------- Recherche sur le site d'un magasin ----------
+
+const REQUETE_MAX = 45;
+
+/**
+ * Texte à chercher sur le site d'un magasin pour un article de la liste : le nom du
+ * circulaire s'il désigne un seul produit, sinon le nom de l'ingrédient (une offre comme
+ * « bocconcini, ricotta ou feta » ne donnerait aucun résultat).
+ */
+export function requeteMagasin(nomArticle, nomIngredient) {
+  const article = String(nomArticle ?? '').trim();
+  const composee = /,| ou | or /i.test(article);
+  return article && !composee && article.length <= REQUETE_MAX ? article : nomIngredient;
+}
