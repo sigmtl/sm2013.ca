@@ -213,34 +213,53 @@ try {
     await ligneWalmart.locator('input[type=checkbox]').uncheck();
     assert.ok(await lienWalmart.isHidden(), 'lien masqué quand on décoche');
     await ligneWalmart.locator('input[type=checkbox]').check();
-    // Les autres magasins n'ont pas ce lien
-    const ligneIga = page.locator('section.magasin[data-detaillant="IGA"] .ligne').first();
-    await ligneIga.locator('input[type=checkbox]').check();
-    assert.equal(await page.locator('section.magasin:not([data-detaillant="Walmart"]) a.commander').count(), 0);
+    // Les autres magasins ont leur propre lien, vers leur propre site
+    const lienDe = async (detaillant) => {
+      const ligne = page.locator(`section.magasin[data-detaillant="${detaillant}"] .ligne`).first();
+      await ligne.locator('input[type=checkbox]').check();
+      const lien = ligne.locator('a.commander');
+      assert.ok(await lien.isVisible(), `${detaillant} : lien une fois coché`);
+      assert.equal(await lien.getAttribute('rel'), 'noopener noreferrer');
+      return { href: await lien.getAttribute('href'), texte: (await lien.innerText()).trim() };
+    };
+    assert.deepEqual(await lienDe('IGA'), { href: `https://voila.ca/search?q=${encodeURIComponent('Poitrines de poulet')}`, texte: 'Commander sur voila.ca (IGA)' });
+    assert.deepEqual(await lienDe('Super C'), { href: 'https://www.superc.ca/recherche?filter=Brocoli', texte: 'Commander sur superc.ca' });
 
-    // Articles pas en spécial et garde-manger : même lien, avec le nom de l'ingrédient
+    // Articles pas en spécial et garde-manger : lien vers le premier de mes magasins, avec le nom de l'ingrédient
     const groupes = page.locator('section.groupe');
     assert.equal(await groupes.count(), 2, 'sections « pas en spécial » et « garde-manger »');
-    for (let g = 0; g < 2; g += 1) {
-      const ligne = groupes.nth(g).locator('.ligne').first();
-      const nom = (await ligne.locator('.quoi').innerText()).trim();
-      const lien = ligne.locator('a.commander');
-      assert.ok(await lien.isHidden(), `${nom} : pas de lien avant de cocher`);
-      await ligne.locator('input[type=checkbox]').check();
-      assert.ok(await lien.isVisible(), `${nom} : lien une fois coché`);
-      assert.equal(await lien.getAttribute('href'), `https://www.walmart.ca/fr/search?q=${encodeURIComponent(nom)}`);
-      assert.equal(await lien.getAttribute('rel'), 'noopener noreferrer');
-    }
-    assert.equal(await page.locator('section.groupe .ligne a.commander').count(), await page.locator('section.groupe .ligne').count(), 'chaque article hors spécial a son lien');
+    const verifierGroupes = async (debut, site) => {
+      for (let g = 0; g < 2; g += 1) {
+        const ligne = groupes.nth(g).locator('.ligne').first();
+        const nom = (await ligne.locator('.quoi').innerText()).trim();
+        const lien = ligne.locator('a.commander');
+        await ligne.locator('input[type=checkbox]').check();
+        assert.ok(await lien.isVisible(), `${nom} : lien une fois coché`);
+        assert.equal(await lien.getAttribute('href'), `${debut}${encodeURIComponent(nom)}`);
+        assert.equal((await lien.innerText()).trim(), `Commander sur ${site}`);
+        assert.equal(await lien.getAttribute('rel'), 'noopener noreferrer');
+      }
+      assert.equal(await page.locator('section.groupe .ligne a.commander').count(), await page.locator('section.groupe .ligne').count(), 'chaque article hors spécial a son lien');
+    };
+    const basculer = async (detaillant, actif) => {
+      await page.click('#ouvrir-reglages');
+      await page.locator(`#liste-detaillants input[data-detaillant="${detaillant}"]`).setChecked(actif);
+      await page.click('#fermer-reglages');
+    };
+    const premiereLigneHorsSpecial = groupes.first().locator('.ligne').first();
+    assert.ok(await premiereLigneHorsSpecial.locator('a.commander').isHidden(), 'pas de lien avant de cocher');
+    await verifierGroupes('https://www.maxi.ca/fr/search?search-bar=', 'maxi.ca');
 
-    // Walmart désactivé dans les réglages : plus aucun lien de commande
-    await page.click('#ouvrir-reglages');
-    await page.locator('#liste-detaillants input[data-detaillant="Walmart"]').uncheck();
-    await page.click('#fermer-reglages');
-    assert.equal(await page.locator('a.commander').count(), 0, 'aucun lien quand Walmart n\'est pas un de mes magasins');
-    await page.click('#ouvrir-reglages');
-    await page.locator('#liste-detaillants input[data-detaillant="Walmart"]').check();
-    await page.click('#fermer-reglages');
+    // Maxi désactivé : les articles hors spécial passent au magasin suivant; tous désactivés : plus aucun lien
+    await basculer('Maxi', false);
+    await verifierGroupes('https://www.superc.ca/recherche?filter=', 'superc.ca');
+    await basculer('Super C', false);
+    await verifierGroupes('https://www.walmart.ca/fr/search?q=', 'walmart.ca');
+    await basculer('Walmart', false);
+    await verifierGroupes('https://voila.ca/search?q=', 'voila.ca (IGA)');
+    await basculer('IGA', false);
+    assert.equal(await page.locator('a.commander').count(), 0, 'aucun lien sans magasin');
+    for (const d of ['Maxi', 'Super C', 'Walmart', 'IGA']) await basculer(d, true);
     // Après rechargement, l'article est toujours coché et le lien toujours là
     await page.reload();
     await page.waitForSelector('[data-jour]');

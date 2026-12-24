@@ -1,12 +1,12 @@
 // Interface du menu de la semaine : état, affichage et réglages.
 import {
   JOURS, DETAILLANTS, normaliser, nomFrancais, pointage, proposerMenu, remplacer, listeAchats, articlesValides,
-  formaterQuantite, dateLocale, ajouterJours, jeudiDe, coutParPortion, filtrerRecettes, alimentsDe,
-} from './planner.js?v=fbf5d9aa';
+  formaterQuantite, dateLocale, ajouterJours, jeudiDe, coutParPortion, filtrerRecettes, alimentsDe, requeteMagasin,
+} from './planner.js?v=9f153f42';
 import {
   PROTEINES, validerRecette, assainirPerso, fusionner, creerId, cataloguer, analyserIngredient, ligneIngredient,
   analyserTexte, marquerVedettes, lienSur, noter, commenter, retirerCommentaire, reunirAvis, estEcartee, NOTE_MIN_PROPOSEE,
-} from './recettes.js?v=557b0b5d';
+} from './recettes.js?v=8a901289';
 import { genererCode, nettoyerCode, formaterCode, adresseBase, creerSync } from './sync.js?v=44368ff9';
 
 const CLE_STOCKAGE = 'menu-semaine-v1';
@@ -322,20 +322,21 @@ function afficherMenu() {
 
 /** Détaillants dont le site permet de retrouver un article du circulaire pour le commander. */
 const COMMANDE_EN_LIGNE = {
-  Walmart: { site: 'walmart.ca', recherche: (article) => `https://www.walmart.ca/fr/search?q=${encodeURIComponent(article)}` },
+  Maxi: { site: 'maxi.ca', recherche: (q) => `https://www.maxi.ca/fr/search?search-bar=${encodeURIComponent(q)}` },
+  'Super C': { site: 'superc.ca', recherche: (q) => `https://www.superc.ca/recherche?filter=${encodeURIComponent(q)}` },
+  Walmart: { site: 'walmart.ca', recherche: (q) => `https://www.walmart.ca/fr/search?q=${encodeURIComponent(q)}` },
+  // L'épicerie en ligne d'IGA est sur voila.ca; iga.ca n'a plus de recherche de produits.
+  IGA: { site: 'voila.ca (IGA)', recherche: (q) => `https://voila.ca/search?q=${encodeURIComponent(q)}` },
 };
-
-/** Où chercher en ligne un article qui n'est en spécial nulle part. */
-const MAGASIN_PAR_DEFAUT_EN_LIGNE = 'Walmart';
 
 function ligneAchat(ligne, avecQuantite) {
   const coche = etat.coches.includes(ligne.cle);
   const offre = ligne.offre && h('span', { class: 'offre' },
     `${ligne.offre.nom} — `, h('span', { class: 'prix' }, prixLisible(ligne.offre)),
     ligne.autres.map((a) => ` · aussi en spécial chez ${a.detaillant} (${prixLisible(a)})`));
-  // Walmart : pas de panier accessible de l'extérieur; le lien ouvre la recherche de l'article sur leur site.
-  // Article en spécial : le lien suit son magasin. Article hors spécial ou garde-manger : Walmart, s'il fait partie de mes magasins.
-  const magasin = ligne.offre ? ligne.offre.detaillant : MAGASIN_PAR_DEFAUT_EN_LIGNE;
+  // Aucun magasin n'ouvre son panier de l'extérieur : le lien ouvre la recherche de l'article sur leur site.
+  // Article en spécial : le lien suit son magasin. Article hors spécial ou garde-manger : le premier de mes magasins.
+  const magasin = ligne.offre ? ligne.offre.detaillant : actifs().find((d) => COMMANDE_EN_LIGNE[d]);
   const commande = actifs().includes(magasin) ? COMMANDE_EN_LIGNE[magasin] : undefined;
   const element = h('li', { class: coche ? 'ligne cochee' : 'ligne', 'data-cle': ligne.cle, 'data-quantite': avecQuantite ? ligne.quantite : null },
     h('label', {},
@@ -347,7 +348,7 @@ function ligneAchat(ligne, avecQuantite) {
       h('span', { class: 'quantite' }, avecQuantite ? formaterQuantite(ligne.quantite, ligne.unite) : ''),
       offre),
     commande && h('a', {
-      class: 'commander sans-impression', href: commande.recherche(ligne.offre?.nom ?? ligne.nom), target: '_blank', rel: 'noopener noreferrer',
+      class: 'commander sans-impression', href: commande.recherche(requeteMagasin(ligne.offre?.nom, ligne.nom)), target: '_blank', rel: 'noopener noreferrer',
     }, `Commander sur ${commande.site}`));
   return element;
 }

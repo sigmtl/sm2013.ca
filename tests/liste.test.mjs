@@ -150,3 +150,15 @@ test('unité inconnue : non comparable, la préférence décide', () => {
   assert.equal(prixComparable(maxi), null);
   assert.equal(choisirOffre([maxi, iga], ['Maxi', 'IGA']).choisie, maxi);
 });
+
+test('requeteMagasin : nom du circulaire s\'il est simple, sinon nom de l\'ingrédient', async () => {
+  const { requeteMagasin } = await import('../menu/planner.js');
+  assert.equal(requeteMagasin('Hauts de cuisse de poulet Olymel', 'Hauts de cuisse de poulet'), 'Hauts de cuisse de poulet Olymel');
+  assert.equal(requeteMagasin('COURONNE DE BROCOLI', 'Brocoli'), 'COURONNE DE BROCOLI');
+  assert.equal(requeteMagasin('FROMAGE BOCCONCINI, RICOTTA OU FETA SAPUTO, 252-600 G', 'Feta'), 'Feta', 'plusieurs produits dans la même offre');
+  assert.equal(requeteMagasin('BIFTECK ATTENDRI OU SANDWICH', 'Bifteck de surlonge'), 'Bifteck de surlonge');
+  assert.equal(requeteMagasin('émincé de jambon ou de poitrine de dinde Selection', 'Jambon cuit'), 'Jambon cuit');
+  assert.equal(requeteMagasin('Poitrines de poulet désossées sans peau fraîches de catégorie A format familial', 'Poitrines de poulet'), 'Poitrines de poulet', 'nom trop long');
+  assert.equal(requeteMagasin('  ', 'Riz'), 'Riz');
+  assert.equal(requeteMagasin(undefined, 'Riz'), 'Riz');
+});
