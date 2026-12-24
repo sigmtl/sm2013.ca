@@ -2,11 +2,11 @@
 import {
   JOURS, DETAILLANTS, normaliser, nomFrancais, pointage, proposerMenu, remplacer, listeAchats, articlesValides,
   formaterQuantite, dateLocale, ajouterJours, jeudiDe, coutParPortion, filtrerRecettes, alimentsDe,
-} from './planner.js?v=f7aba16c';
+} from './planner.js?v=fbf5d9aa';
 import {
   PROTEINES, validerRecette, assainirPerso, fusionner, creerId, cataloguer, analyserIngredient, ligneIngredient,
   analyserTexte, marquerVedettes, lienSur, noter, commenter, retirerCommentaire, reunirAvis, estEcartee, NOTE_MIN_PROPOSEE,
-} from './recettes.js?v=af9eda6d';
+} from './recettes.js?v=557b0b5d';
 import { genererCode, nettoyerCode, formaterCode, adresseBase, creerSync } from './sync.js?v=44368ff9';
 
 const CLE_STOCKAGE = 'menu-semaine-v1';
@@ -45,6 +45,7 @@ function etatParDefaut() {
     tour: 0,
     menu: Array(NB_JOURS).fill(null),
     verrous: Array(NB_JOURS).fill(false),
+    sautes: Array(NB_JOURS).fill(false), // jours sans souper prévu, pour la semaine en cours
     exclus: Array.from({ length: NB_JOURS }, () => []),
     precedents: [],
     coches: [],
@@ -77,6 +78,7 @@ function assainir(brut) {
   if (Number.isInteger(brut.tour) && brut.tour >= 0) etat.tour = brut.tour;
   if (Array.isArray(brut.menu)) etat.menu = etat.menu.map((_, i) => texte(brut.menu[i]));
   if (Array.isArray(brut.verrous)) etat.verrous = etat.verrous.map((_, i) => brut.verrous[i] === true);
+  if (Array.isArray(brut.sautes)) etat.sautes = etat.sautes.map((_, i) => brut.sautes[i] === true);
   if (Array.isArray(brut.exclus)) etat.exclus = etat.exclus.map((_, i) => textes(brut.exclus[i]));
   etat.precedents = textes(brut.precedents);
   etat.coches = textes(brut.coches);
@@ -161,7 +163,7 @@ function proposer(garder) {
   const verrouilles = etat.menu.map((id, i) => (garder(i) && disponibles.some((r) => r.id === id) ? id : null));
   etat.menu = proposerMenu({
     recettes: aProposer(verrouilles), articles: articles(), detaillantsActifs: actifs(), semaine: graine(),
-    verrouilles, precedents: etat.precedents,
+    verrouilles, precedents: etat.precedents, sautes: etat.sautes,
   });
 }
 
@@ -184,7 +186,7 @@ function synchroniser() {
     etat.source = source;
     etat.exclus = Array.from({ length: NB_JOURS }, () => []);
     proposer((i) => etat.verrous[i]);
-  } else if (etat.menu.some((id) => !permises().some((r) => r.id === id))) {
+  } else if (etat.menu.some((id, i) => (etat.sautes[i] ? id !== null : !permises().some((r) => r.id === id)))) {
     proposer(() => true);
   }
   etat.verrous = etat.verrous.map((v, i) => v && Boolean(etat.menu[i]));
@@ -264,6 +266,17 @@ function afficherMenu() {
   let total = 0;
   $('menu').replaceChildren(...etat.menu.map((id, i) => {
     const recette = recetteDe(id);
+    if (etat.sautes[i]) {
+      return h('li', { class: 'repas saute', 'data-jour': i },
+        h('div', { class: 'repas-ligne' },
+          h('span', { class: 'jour' }, JOURS[i]),
+          h('span', { class: 'repas-nom vide' }, 'Pas de souper prévu'),
+          h('div', { class: 'repas-actions sans-impression' },
+            h('button', {
+              type: 'button', class: 'sauter', 'aria-pressed': 'true', 'data-focus': `sauter-${i}`,
+              'aria-label': `Remettre un repas ${JOURS[i]}`, onclick: () => sauterJour(i, false),
+            }, 'Remettre un repas'))));
+    }
     if (!recette) {
       return h('li', { class: 'repas', 'data-jour': i },
         h('div', { class: 'repas-ligne' }, h('span', { class: 'jour' }, JOURS[i]), h('span', { class: 'repas-nom vide' }, '—')));
@@ -295,7 +308,11 @@ function afficherMenu() {
           h('button', {
             type: 'button', class: 'verrou', 'aria-pressed': String(etat.verrous[i]), 'data-focus': `verrou-${i}`,
             'aria-label': `Garder le repas de ${JOURS[i]}`, onclick: () => basculerVerrou(i),
-          }, etat.verrous[i] ? 'Gardé' : 'Garder')),
+          }, etat.verrous[i] ? 'Gardé' : 'Garder'),
+          h('button', {
+            type: 'button', class: 'sauter', 'aria-pressed': 'false', 'data-focus': `sauter-${i}`,
+            'aria-label': `Pas de repas ${JOURS[i]}`, onclick: () => sauterJour(i, true),
+          }, 'Pas de repas')),
         deplie && detailsRepas(recette)));
   }));
   $('total').textContent = total > 0
@@ -303,17 +320,31 @@ function afficherMenu() {
     : '';
 }
 
+/** Détaillants dont le site permet de retrouver un article du circulaire pour le commander. */
+const COMMANDE_EN_LIGNE = {
+  Walmart: { site: 'walmart.ca', recherche: (article) => `https://www.walmart.ca/fr/search?q=${encodeURIComponent(article)}` },
+};
+
 function ligneAchat(ligne, avecQuantite) {
   const coche = etat.coches.includes(ligne.cle);
   const offre = ligne.offre && h('span', { class: 'offre' },
     `${ligne.offre.nom} — `, h('span', { class: 'prix' }, prixLisible(ligne.offre)),
     ligne.autres.map((a) => ` · aussi en spécial chez ${a.detaillant} (${prixLisible(a)})`));
-  return h('li', { class: 'ligne', 'data-cle': ligne.cle, 'data-quantite': avecQuantite ? ligne.quantite : null },
+  // Walmart : pas de panier accessible de l'extérieur; le lien ouvre la recherche de l'article sur leur site.
+  const commande = COMMANDE_EN_LIGNE[ligne.offre?.detaillant];
+  const element = h('li', { class: coche ? 'ligne cochee' : 'ligne', 'data-cle': ligne.cle, 'data-quantite': avecQuantite ? ligne.quantite : null },
     h('label', {},
-      h('input', { type: 'checkbox', checked: coche, onchange: (e) => cocher(ligne.cle, e.target.checked) }),
+      h('input', {
+        type: 'checkbox', checked: coche,
+        onchange: (e) => { element.classList.toggle('cochee', e.target.checked); cocher(ligne.cle, e.target.checked); },
+      }),
       h('span', { class: 'quoi' }, ligne.nom),
       h('span', { class: 'quantite' }, avecQuantite ? formaterQuantite(ligne.quantite, ligne.unite) : ''),
-      offre));
+      offre),
+    commande && h('a', {
+      class: 'commander sans-impression', href: commande.recherche(ligne.offre.nom), target: '_blank', rel: 'noopener noreferrer',
+    }, `Commander sur ${commande.site}`));
+  return element;
 }
 
 function groupe(titre, lignes, { classe = 'groupe', detaillant = null, avecQuantite = true } = {}) {
@@ -406,7 +437,7 @@ function changer(index) {
   if (courant) etat.exclus[index] = [...new Set([...etat.exclus[index], courant])];
   const neuf = remplacer({
     menu: etat.menu, index, recettes: aProposer(etat.menu), articles: articles(), detaillantsActifs: actifs(),
-    semaine: graine(), precedents: etat.precedents, exclus: etat.exclus[index],
+    semaine: graine(), precedents: etat.precedents, exclus: etat.exclus[index], sautes: etat.sautes,
   });
   // Toutes les recettes ont été refusées pour ce jour : on recommence le tour.
   if (etat.exclus[index].includes(neuf[index])) etat.exclus[index] = [];
@@ -420,6 +451,21 @@ function changer(index) {
 function basculerVerrou(index) {
   etat.verrous[index] = !etat.verrous[index];
   valider();
+}
+
+/** Marque un jour sans souper (restaurant, invitation…), ou y remet un repas. Vaut pour la semaine en cours. */
+function sauterJour(index, saute) {
+  etat.sautes[index] = saute;
+  if (saute) {
+    etat.menu[index] = null;
+    etat.verrous[index] = false;
+    etat.exclus[index] = [];
+    if (ouvert === index) ouvert = null;
+  } else {
+    proposer(() => true); // seul ce jour est vide : les autres repas ne bougent pas
+  }
+  valider();
+  annoncer(saute ? `${JOURS[index]} : pas de souper prévu` : `${JOURS[index]} : ${recetteDe(etat.menu[index])?.nom ?? 'aucun repas'}`);
 }
 
 function reproposer() {

@@ -171,6 +171,8 @@ button:disabled { opacity: 0.45; cursor: default; }
 .repas-actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .recette { border-color: var(--accent); color: var(--accent); font-weight: 600; }
 .repas-actions button { min-height: 36px; padding: 4px 12px; font-size: 0.9rem; }
+.repas.saute { border-style: dashed; background: transparent; }
+.repas.saute .repas-nom { color: var(--doux); font-weight: 400; }
 .verrou[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--accent-texte); }
 
 .details { grid-column: 1 / -1; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--trait); }
@@ -205,6 +207,20 @@ button:disabled { opacity: 0.45; cursor: default; }
 .ligne .quantite { color: var(--doux); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ligne .offre { grid-column: 2 / -1; color: var(--doux); font-size: 0.88rem; overflow-wrap: anywhere; }
 .ligne .prix { color: var(--rabais-texte); font-weight: 600; }
+.ligne .commander {
+    display: none;
+    margin: 0 0 10px 34px;
+    padding: 6px 14px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    color: var(--accent);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+.ligne.cochee .commander { display: inline-block; }
+.ligne:has(.commander) label { border-bottom: 0; }
+.ligne:has(.commander) { border-bottom: 1px solid var(--trait); }
 .ligne input:checked ~ .quoi, .ligne input:checked ~ .quantite, .ligne input:checked ~ .offre {
     text-decoration: line-through;
     opacity: 0.55;

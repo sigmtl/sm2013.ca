@@ -105,3 +105,48 @@ test('moins de 7 recettes → null en fin', () => {
   assert.equal(menu.filter(Boolean).length, 3);
   assert.deepEqual(menu.slice(3), [null, null, null, null]);
 });
+
+test('jours sans repas : laissés vides, les autres jours sont remplis normalement', () => {
+  const recettes = banque(21);
+  const sautes = [false, true, false, false, false, true, false];
+  const menu = proposerMenu({ recettes, articles: [], detaillantsActifs: D, semaine: S, sautes });
+  assert.equal(menu[1], null);
+  assert.equal(menu[5], null);
+  const remplis = menu.filter(Boolean);
+  assert.equal(remplis.length, 5);
+  assert.equal(new Set(remplis).size, 5);
+  menu.forEach((id, i) => assert.equal(Boolean(id), !sautes[i], `jour ${i}`));
+});
+
+test('jours sans repas : un verrou sur un jour sauté est ignoré, les autres verrous tiennent', () => {
+  const recettes = banque(21);
+  const menu = proposerMenu({
+    recettes, articles: [], detaillantsActifs: D, semaine: S,
+    verrouilles: [null, 'r3', null, 'r9', null, null, null], sautes: [false, true, false, false, false, false, false],
+  });
+  assert.equal(menu[1], null);
+  assert.equal(menu[3], 'r9');
+  assert.ok(!menu.includes('r3') || menu.indexOf('r3') !== 1);
+  assert.equal(menu.filter(Boolean).length, 6);
+});
+
+test('jours sans repas : banque trop petite, les vides ne sont pas déplacés sur un jour sauté', () => {
+  const menu = proposerMenu({ recettes: banque(3), articles: [], detaillantsActifs: D, semaine: S, sautes: [true, false, false, false, false, false, false] });
+  assert.equal(menu[0], null, 'le jour sauté reste vide');
+  assert.deepEqual(menu.map(Boolean), [false, true, true, true, false, false, false]);
+});
+
+test('tous les jours sautés : menu vide', () => {
+  const menu = proposerMenu({ recettes: banque(21), articles: [], detaillantsActifs: D, semaine: S, sautes: Array(7).fill(true) });
+  assert.deepEqual(menu, Array(7).fill(null));
+});
+
+test('remplacer respecte les jours sans repas', () => {
+  const recettes = banque(21);
+  const sautes = [false, false, true, false, false, false, false];
+  const menu = proposerMenu({ recettes, articles: [], detaillantsActifs: D, semaine: S, sautes });
+  const neuf = remplacer({ menu, index: 0, recettes, articles: [], detaillantsActifs: D, semaine: S, exclus: [menu[0]], sautes });
+  assert.equal(neuf[2], null);
+  assert.notEqual(neuf[0], menu[0]);
+  neuf.forEach((id, i) => { if (i !== 0) assert.equal(id, menu[i]); });
+});

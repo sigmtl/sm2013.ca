@@ -23,6 +23,11 @@ async function ouvrir({ avant, schema = 'light', adresse = URL_PAGE } = {}) {
   const erreurs = [];
   page.on('pageerror', (e) => erreurs.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('404')) erreurs.push(m.text()); });
+  // Par défaut, aucun spécial : les scénarios ne dépendent pas des circulaires de la semaine.
+  // Un scénario qui veut des spéciaux pose sa propre route dans `avant` (la dernière posée l'emporte).
+  await page.route('**/data/specials.json', (route) => route.fulfill({
+    status: 200, contentType: 'application/json', body: JSON.stringify({ semaine: null, genere: null, articles: [] }),
+  }));
   if (avant) await avant(page, contexte);
   await page.goto(adresse);
   await page.waitForSelector('[data-jour]');
@@ -194,6 +199,28 @@ try {
     assert.match(await iga.innerText(), /Poitrines de poulet/, 'poulet chez IGA (moins cher au kilo)');
     assert.match(await iga.innerText(), /aussi en spécial chez Maxi/);
     assert.match(await page.locator('section.magasin[data-detaillant="Walmart"]').innerText(), /2 pour 10 \$/);
+
+    // Article coché chez Walmart : un lien ouvre la recherche de cet article sur walmart.ca
+    const ligneWalmart = page.locator('section.magasin[data-detaillant="Walmart"] .ligne').first();
+    const lienWalmart = ligneWalmart.locator('a.commander');
+    assert.ok(await lienWalmart.isHidden(), 'pas de lien tant que l\'article n\'est pas coché');
+    await ligneWalmart.locator('input[type=checkbox]').check();
+    assert.ok(await lienWalmart.isVisible(), 'lien visible une fois l\'article coché');
+    assert.equal(await lienWalmart.getAttribute('href'), `https://www.walmart.ca/fr/search?q=${encodeURIComponent('<img src=x onerror=alert(1)> Bœuf haché')}`);
+    assert.equal(await lienWalmart.getAttribute('target'), '_blank');
+    assert.equal(await lienWalmart.getAttribute('rel'), 'noopener noreferrer');
+    assert.match(await lienWalmart.innerText(), /walmart\.ca/i);
+    await ligneWalmart.locator('input[type=checkbox]').uncheck();
+    assert.ok(await lienWalmart.isHidden(), 'lien masqué quand on décoche');
+    await ligneWalmart.locator('input[type=checkbox]').check();
+    // Les autres magasins n'ont pas ce lien
+    const ligneIga = page.locator('section.magasin[data-detaillant="IGA"] .ligne').first();
+    await ligneIga.locator('input[type=checkbox]').check();
+    assert.equal(await page.locator('section.magasin:not([data-detaillant="Walmart"]) a.commander, .groupe a.commander').count(), 0);
+    // Après rechargement, l'article est toujours coché et le lien toujours là
+    await page.reload();
+    await page.waitForSelector('[data-jour]');
+    assert.ok(await page.locator('section.magasin[data-detaillant="Walmart"] .ligne a.commander').first().isVisible());
     assert.equal(await page.locator('section.magasin[data-detaillant="Maxi"]').count(), 0, 'ni rabais expiré ni croustilles');
     assert.equal(await page.locator('section.magasin img').count(), 0, 'les noms d\'articles ne sont pas interprétés comme du HTML');
     assert.ok((await page.locator('.rabais').count()) > 0, 'pastilles de rabais');
@@ -303,12 +330,16 @@ try {
     await A.page.click('#portions-plus');
     await A.page.click('#portions-plus');
     await A.page.locator('[data-jour="4"] button.verrou').click();
-    await jusqua(() => etatDistant()?.portions === 6 && etatDistant()?.verrous[4] === true, 'changements de A envoyés');
+    const jeudiParDefaut = (await noms(A.page))[0];
+    await A.page.locator('[data-jour="0"] button.changer').click();
     const menuA = await noms(A.page);
+    assert.notEqual(menuA[0], jeudiParDefaut);
+    await jusqua(() => etatDistant()?.portions === 6 && etatDistant()?.verrous[4] === true && etatDistant()?.menu[0] !== undefined
+      && JSON.stringify(etatDistant().exclus[0]) !== '[]', 'changements de A envoyés');
 
     // Appareil B rejoint avec le code : il reçoit tout
     const B = await ouvrir({ avant: brancherBase });
-    assert.notDeepEqual(await noms(B.page), menuA, 'B part d\'un menu différent (riz non évité, rien de gardé)');
+    assert.notDeepEqual(await noms(B.page), menuA, 'B part d\'un menu différent de celui de A');
     await B.page.click('#ouvrir-reglages');
     await B.page.fill('#sync-form [name=code]', 'pas un code');
     await B.page.click('#sync-form button[type=submit]');
@@ -664,6 +695,68 @@ https://www.tiktok.com/@chef/video/123456`);
     await page.click('#annuler-recette');
     assert.doesNotMatch(await page.locator('#liste-recettes li', { hasText: depart[0] }).first().innerText(), /Non proposée/);
     await page.click('#fermer-livre');
+
+    assert.deepEqual(erreurs, []);
+    await contexte.close();
+  }
+
+  // 15. Jour sans repas
+  {
+    const { page, contexte, erreurs } = await ouvrir();
+    const VIDE = 'Pas de souper prévu';
+    const total = async () => Number((await page.locator('#total').innerText()).match(/environ (\d+) \$/)?.[1] ?? 0);
+    const lignesAchat = () => page.locator('.ligne').count();
+    const depart = await noms(page);
+    const totalDepart = await total();
+    const achatsDepart = await lignesAchat();
+
+    // Garder le samedi, puis le marquer sans repas
+    await page.locator('[data-jour="2"] button.verrou').click();
+    await page.locator('[data-jour="2"] button.sauter').click();
+    let menu = await noms(page);
+    assert.equal(menu[2], VIDE);
+    menu.forEach((nom, i) => { if (i !== 2) assert.equal(nom, depart[i], 'les autres jours ne bougent pas'); });
+    assert.equal(await page.locator('[data-jour="2"] button.recette, [data-jour="2"] button.changer, [data-jour="2"] button.verrou').count(), 0, 'pas d\'actions de repas sur un jour vide');
+    assert.equal(await page.evaluate(() => document.activeElement?.dataset.focus), 'sauter-2', 'le focus reste sur le bouton du jour');
+    assert.match(await page.locator('#annonce').innerText(), /^Sam : pas de souper prévu$/);
+    assert.ok(await total() < totalDepart, 'le coût de la semaine baisse');
+    assert.ok(await lignesAchat() <= achatsDepart, 'la liste d\'achats ne grossit pas');
+
+    // Ni « Reproposer », ni « Changer » ailleurs, ni un rechargement ne le remplissent
+    await page.click('#reproposer');
+    assert.equal((await noms(page))[2], VIDE);
+    assert.equal(new Set((await noms(page)).filter((n) => n !== VIDE)).size, 6);
+    for (let i = 0; i < 5; i += 1) await page.locator('[data-jour="5"] button.changer').click();
+    assert.equal((await noms(page))[2], VIDE);
+    await page.reload();
+    await page.waitForSelector('[data-jour]');
+    menu = await noms(page);
+    assert.equal(menu[2], VIDE, 'conservé après rechargement');
+
+    // Éviter un aliment repropose des repas, mais pas pour le jour vide
+    await page.click('#ouvrir-reglages');
+    await page.locator('#liste-evites input[data-aliment="riz"]').check();
+    await page.click('#fermer-reglages');
+    assert.equal((await noms(page))[2], VIDE);
+    menu = await noms(page);
+
+    // Remettre un repas : seul ce jour change, et il n'est plus « gardé »
+    await page.locator('[data-jour="2"] button.sauter').click();
+    const apres = await noms(page);
+    assert.notEqual(apres[2], VIDE);
+    assert.notEqual(apres[2], '—');
+    apres.forEach((nom, i) => { if (i !== 2) assert.equal(nom, menu[i]); });
+    assert.equal(new Set(apres).size, 7);
+    assert.equal(await page.locator('[data-jour="2"] button.verrou').getAttribute('aria-pressed'), 'false');
+
+    // Toute la semaine sans repas
+    for (let i = 0; i < 7; i += 1) await page.locator(`[data-jour="${i}"] button.sauter`).click();
+    assert.deepEqual(await noms(page), Array(7).fill(VIDE));
+    assert.match(await page.locator('#liste').innerText(), /Aucun repas au menu/);
+    assert.equal(await page.locator('#total').innerText(), '');
+    await page.click('#reproposer');
+    assert.deepEqual(await noms(page), Array(7).fill(VIDE));
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, 'pas de défilement horizontal');
 
     assert.deepEqual(erreurs, []);
     await contexte.close();

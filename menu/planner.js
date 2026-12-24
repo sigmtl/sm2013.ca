@@ -90,13 +90,15 @@ export function tirage(semaine, id) {
  */
 export function proposerMenu({
   recettes, articles, detaillantsActifs, semaine,
-  verrouilles = [], precedents = [], exclus = [],
+  verrouilles = [], precedents = [], exclus = [], sautes = [],
 }) {
   const parId = new Map(recettes.map((r) => [r.id, r]));
+  // `sautes[i]` vrai : aucun souper ce jour-là, la case reste vide quoi qu'il arrive.
   const menu = Array.from({ length: NB_JOURS }, (_, i) => {
     const id = verrouilles[i];
-    return id && parId.has(id) ? id : null;
+    return !sautes[i] && id && parId.has(id) ? id : null;
   });
+  const caseLibre = () => menu.findIndex((id, i) => id === null && !sautes[i]);
 
   const pris = new Set(menu.filter(Boolean));
   const parProteine = new Map();
@@ -121,7 +123,7 @@ export function proposerMenu({
   ];
   for (const passe of passes) {
     for (const r of candidats) {
-      const libre = menu.indexOf(null);
+      const libre = caseLibre();
       if (libre === -1) return menu;
       if (pris.has(r.id)) continue;
       if (passe.eviterAnciens && anciens.has(r.id)) continue;
@@ -132,9 +134,9 @@ export function proposerMenu({
       parProteine.set(r.proteine, n + 1);
     }
   }
-  // Banque trop petite : les cases vides sont regroupées à la fin.
+  // Banque trop petite : sans verrou ni jour sauté, les cases vides sont regroupées à la fin.
   const remplis = menu.filter(Boolean);
-  return verrouilles.some(Boolean)
+  return verrouilles.some(Boolean) || sautes.some(Boolean)
     ? menu
     : [...remplis, ...Array(NB_JOURS - remplis.length).fill(null)];
 }
@@ -142,13 +144,13 @@ export function proposerMenu({
 /** Remplace le repas d'un seul jour par la meilleure recette suivante. */
 export function remplacer({
   menu, index, recettes, articles, detaillantsActifs, semaine,
-  precedents = [], exclus = [],
+  precedents = [], exclus = [], sautes = [],
 }) {
   const courant = menu[index];
   const verrouilles = menu.map((id, i) => (i === index ? null : id));
   const essayer = (liste) => {
     const propose = proposerMenu({
-      recettes, articles, detaillantsActifs, semaine, verrouilles, precedents,
+      recettes, articles, detaillantsActifs, semaine, verrouilles, precedents, sautes,
       exclus: liste.filter(Boolean),
     });
     return propose[index];

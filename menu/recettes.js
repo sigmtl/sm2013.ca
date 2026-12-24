@@ -2,7 +2,7 @@
 // lecture d'un ingrédient tapé en texte libre et analyse d'un texte collé
 // (description d'une publication, par exemple). Aucune référence au DOM.
 
-import { normaliser } from './planner.js?v=f7aba16c';
+import { normaliser } from './planner.js?v=fbf5d9aa';
 
 export const PROTEINES = [
   ['poulet', 'Poulet'], ['boeuf', 'Bœuf'], ['porc', 'Porc'], ['poisson', 'Poisson et fruits de mer'],
