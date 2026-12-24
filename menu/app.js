@@ -320,17 +320,31 @@ function afficherMenu() {
     : '';
 }
 
+/** Détaillants dont le site permet de retrouver un article du circulaire pour le commander. */
+const COMMANDE_EN_LIGNE = {
+  Walmart: { site: 'walmart.ca', recherche: (article) => `https://www.walmart.ca/fr/search?q=${encodeURIComponent(article)}` },
+};
+
 function ligneAchat(ligne, avecQuantite) {
   const coche = etat.coches.includes(ligne.cle);
   const offre = ligne.offre && h('span', { class: 'offre' },
     `${ligne.offre.nom} — `, h('span', { class: 'prix' }, prixLisible(ligne.offre)),
     ligne.autres.map((a) => ` · aussi en spécial chez ${a.detaillant} (${prixLisible(a)})`));
-  return h('li', { class: 'ligne', 'data-cle': ligne.cle, 'data-quantite': avecQuantite ? ligne.quantite : null },
+  // Walmart : pas de panier accessible de l'extérieur; le lien ouvre la recherche de l'article sur leur site.
+  const commande = COMMANDE_EN_LIGNE[ligne.offre?.detaillant];
+  const element = h('li', { class: coche ? 'ligne cochee' : 'ligne', 'data-cle': ligne.cle, 'data-quantite': avecQuantite ? ligne.quantite : null },
     h('label', {},
-      h('input', { type: 'checkbox', checked: coche, onchange: (e) => cocher(ligne.cle, e.target.checked) }),
+      h('input', {
+        type: 'checkbox', checked: coche,
+        onchange: (e) => { element.classList.toggle('cochee', e.target.checked); cocher(ligne.cle, e.target.checked); },
+      }),
       h('span', { class: 'quoi' }, ligne.nom),
       h('span', { class: 'quantite' }, avecQuantite ? formaterQuantite(ligne.quantite, ligne.unite) : ''),
-      offre));
+      offre),
+    commande && h('a', {
+      class: 'commander sans-impression', href: commande.recherche(ligne.offre.nom), target: '_blank', rel: 'noopener noreferrer',
+    }, `Commander sur ${commande.site}`));
+  return element;
 }
 
 function groupe(titre, lignes, { classe = 'groupe', detaillant = null, avecQuantite = true } = {}) {

@@ -199,6 +199,28 @@ try {
     assert.match(await iga.innerText(), /Poitrines de poulet/, 'poulet chez IGA (moins cher au kilo)');
     assert.match(await iga.innerText(), /aussi en spécial chez Maxi/);
     assert.match(await page.locator('section.magasin[data-detaillant="Walmart"]').innerText(), /2 pour 10 \$/);
+
+    // Article coché chez Walmart : un lien ouvre la recherche de cet article sur walmart.ca
+    const ligneWalmart = page.locator('section.magasin[data-detaillant="Walmart"] .ligne').first();
+    const lienWalmart = ligneWalmart.locator('a.commander');
+    assert.ok(await lienWalmart.isHidden(), 'pas de lien tant que l\'article n\'est pas coché');
+    await ligneWalmart.locator('input[type=checkbox]').check();
+    assert.ok(await lienWalmart.isVisible(), 'lien visible une fois l\'article coché');
+    assert.equal(await lienWalmart.getAttribute('href'), `https://www.walmart.ca/fr/search?q=${encodeURIComponent('<img src=x onerror=alert(1)> Bœuf haché')}`);
+    assert.equal(await lienWalmart.getAttribute('target'), '_blank');
+    assert.equal(await lienWalmart.getAttribute('rel'), 'noopener noreferrer');
+    assert.match(await lienWalmart.innerText(), /walmart\.ca/i);
+    await ligneWalmart.locator('input[type=checkbox]').uncheck();
+    assert.ok(await lienWalmart.isHidden(), 'lien masqué quand on décoche');
+    await ligneWalmart.locator('input[type=checkbox]').check();
+    // Les autres magasins n'ont pas ce lien
+    const ligneIga = page.locator('section.magasin[data-detaillant="IGA"] .ligne').first();
+    await ligneIga.locator('input[type=checkbox]').check();
+    assert.equal(await page.locator('section.magasin:not([data-detaillant="Walmart"]) a.commander, .groupe a.commander').count(), 0);
+    // Après rechargement, l'article est toujours coché et le lien toujours là
+    await page.reload();
+    await page.waitForSelector('[data-jour]');
+    assert.ok(await page.locator('section.magasin[data-detaillant="Walmart"] .ligne a.commander').first().isVisible());
     assert.equal(await page.locator('section.magasin[data-detaillant="Maxi"]').count(), 0, 'ni rabais expiré ni croustilles');
     assert.equal(await page.locator('section.magasin img').count(), 0, 'les noms d\'articles ne sont pas interprétés comme du HTML');
     assert.ok((await page.locator('.rabais').count()) > 0, 'pastilles de rabais');
